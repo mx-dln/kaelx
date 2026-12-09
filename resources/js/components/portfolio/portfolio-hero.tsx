@@ -1,11 +1,101 @@
 import { PortfolioHeroBackground } from '@/components/portfolio/portfolio-hero-background';
 import { type HeroSettingData } from '@/types';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface PortfolioHeroProps {
     hero: HeroSettingData;
 }
 
 export function PortfolioHero({ hero }: PortfolioHeroProps) {
+    const heroRef = useRef<HTMLElement>(null);
+    const bgParallaxRef = useRef<HTMLDivElement>(null);
+    const textParallaxRef = useRef<HTMLDivElement>(null);
+    const portraitParallaxRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const heroEl = heroRef.current;
+        if (!heroEl) return;
+
+        const mm = gsap.matchMedia();
+
+        // Desktop: pronounced scroll-driven parallax depth
+        mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+            const ctx = gsap.context(() => {
+                const trigger = {
+                    trigger: heroEl,
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 0.6,
+                    invalidateOnRefresh: true,
+                };
+
+                if (bgParallaxRef.current) {
+                    gsap.to(bgParallaxRef.current, { y: 190, ease: 'none', scrollTrigger: trigger });
+                }
+                if (textParallaxRef.current) {
+                    gsap.to(textParallaxRef.current, { y: -115, opacity: 0.05, ease: 'none', scrollTrigger: trigger });
+                }
+                if (portraitParallaxRef.current) {
+                    gsap.to(portraitParallaxRef.current, { y: 95, opacity: 0.25, ease: 'none', scrollTrigger: trigger });
+                }
+            }, heroEl);
+
+            return () => ctx.revert();
+        });
+
+        // Tablet: balanced parallax intensity
+        mm.add('(min-width: 768px) and (max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+            const ctx = gsap.context(() => {
+                const trigger = {
+                    trigger: heroEl,
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 0.6,
+                    invalidateOnRefresh: true,
+                };
+
+                if (bgParallaxRef.current) {
+                    gsap.to(bgParallaxRef.current, { y: 120, ease: 'none', scrollTrigger: trigger });
+                }
+                if (textParallaxRef.current) {
+                    gsap.to(textParallaxRef.current, { y: -70, opacity: 0.1, ease: 'none', scrollTrigger: trigger });
+                }
+                if (portraitParallaxRef.current) {
+                    gsap.to(portraitParallaxRef.current, { y: 55, opacity: 0.4, ease: 'none', scrollTrigger: trigger });
+                }
+            }, heroEl);
+
+            return () => ctx.revert();
+        });
+
+        // Mobile: noticeable background/text parallax (portrait stays anchored above ribbon)
+        mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+            const ctx = gsap.context(() => {
+                const trigger = {
+                    trigger: heroEl,
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 0.6,
+                    invalidateOnRefresh: true,
+                };
+
+                if (bgParallaxRef.current) {
+                    gsap.to(bgParallaxRef.current, { y: 70, ease: 'none', scrollTrigger: trigger });
+                }
+                if (textParallaxRef.current) {
+                    gsap.to(textParallaxRef.current, { y: -42, opacity: 0.35, ease: 'none', scrollTrigger: trigger });
+                }
+            }, heroEl);
+
+            return () => ctx.revert();
+        });
+
+        return () => mm.revert();
+    }, []);
     const renderStatsCard = (extraClassName: string) => (
         <dl
             aria-label="Key career statistics"
@@ -35,15 +125,21 @@ export function PortfolioHero({ hero }: PortfolioHeroProps) {
 
     return (
         <section
+            ref={heroRef}
             id="home"
             aria-label="Introduction"
             className="relative isolate -mt-[var(--mdl-nav-height)] flex min-h-svh w-full overflow-hidden pt-[var(--mdl-nav-height)]"
         >
-            <PortfolioHeroBackground config={hero.background_config} />
+            <div ref={bgParallaxRef} className="pointer-events-none absolute inset-0 -z-10 will-change-transform">
+                <PortfolioHeroBackground config={hero.background_config} />
+            </div>
 
             <div className="mdl-container mdl-hero-stage relative z-10 flex flex-col justify-end gap-4 pt-4 pb-0 sm:gap-5 sm:pt-6 md:justify-center md:gap-0 md:pt-12 md:pb-16 lg:pt-14 lg:pb-20 xl:pb-24">
                 {/* Left Column: Centered on mobile; left-aligned on tablet/desktop */}
-                <div className="mdl-hero-enter relative z-20 flex w-full flex-col items-center text-center md:max-w-[51%] md:items-start md:text-left lg:max-w-[56%] xl:max-w-[40rem]">
+                <div
+                    ref={textParallaxRef}
+                    className="mdl-hero-enter relative z-20 flex w-full flex-col items-center text-center will-change-transform md:max-w-[51%] md:items-start md:text-left lg:max-w-[56%] xl:max-w-[40rem]"
+                >
                     {hero.eyebrow ? (
                         <div className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-[#C6A66B]/35 bg-[#C6A66B]/10 px-3.5 py-1">
                             <span className="size-2 rounded-full bg-[#C6A66B]" aria-hidden="true" />
@@ -85,7 +181,10 @@ export function PortfolioHero({ hero }: PortfolioHeroProps) {
 
                 {/* Right Column: Enlarged Portrait Anchored Flush to Bottom of Hero Section */}
                 {hero.portrait_image ? (
-                    <div className="mdl-hero-portrait-enter pointer-events-none relative z-10 mt-0 flex w-full justify-center self-end md:absolute md:right-3 md:bottom-0 md:z-10 md:w-auto lg:right-2 xl:-right-2">
+                    <div
+                        ref={portraitParallaxRef}
+                        className="mdl-hero-portrait-enter pointer-events-none relative z-10 mt-0 flex w-full justify-center self-end will-change-transform md:absolute md:right-3 md:bottom-0 md:z-10 md:w-auto lg:right-2 xl:-right-2"
+                    >
                         <img
                             src={hero.portrait_image}
                             alt={hero.portrait_alt}

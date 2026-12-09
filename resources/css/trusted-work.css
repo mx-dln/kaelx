@@ -50,6 +50,27 @@
         letter-spacing: 0.08em;
     }
 
+    /* Initial diagonal ribbon angles on tablet & desktop (animated to 0deg by ScrollTrigger) */
+    @media (min-width: 768px) {
+        .mdl-ribbon-a-diag {
+            transform: rotate(-2.8deg);
+        }
+
+        .mdl-ribbon-b-diag {
+            transform: rotate(3.6deg);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .mdl-ribbon-a-diag {
+            transform: rotate(-3.5deg);
+        }
+
+        .mdl-ribbon-b-diag {
+            transform: rotate(4.5deg);
+        }
+    }
+
     /* Straight full-width horizontal strips on mobile without edge-fade gaps */
     @media (max-width: 767px) {
         .mdl-marquee-ribbon {

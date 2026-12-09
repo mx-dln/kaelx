@@ -1,93 +1,118 @@
-/* MDL Portfolio — Editorial 6-Card Services Section (Black + Champagne Gold) */
+/* MDL Portfolio — Editorial Gold-Panel Services Section (Reference-Matched) */
 
 @layer components {
     .mdl-services-section {
-        background-color: #111111;
+        background-color: #080808;
+    }
+
+    .mdl-services-panel {
+        background-color: #dfba74;
+        border: 1px solid rgba(17, 17, 17, 0.25);
+        border-radius: 1.75rem;
+        color: #111111;
+    }
+
+    @media (min-width: 1024px) {
+        .mdl-services-panel {
+            border-radius: 2rem;
+        }
     }
 
     .mdl-services-eyebrow {
         font-family: var(--font-portfolio);
-        font-size: 0.75rem;
-        font-weight: 500;
-        letter-spacing: 0.24em;
-        color: #c6a66b;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        color: rgba(17, 17, 17, 0.78);
         text-transform: uppercase;
     }
 
     .mdl-services-heading {
         font-family: var(--font-display);
-        font-size: clamp(3.25rem, 2rem + 3.8vw, 5.75rem);
+        font-size: clamp(2.45rem, 1.65rem + 2.35vw, 3.85rem);
         font-weight: 400;
-        line-height: 0.88;
-        letter-spacing: 0.03em;
+        line-height: 0.94;
+        letter-spacing: 0.02em;
+        color: #111111;
     }
 
-    .mdl-services-heading-outline {
-        color: transparent;
-        -webkit-text-stroke: 1.5px #c6a66b;
+    .mdl-services-script-accent {
+        font-family: var(--font-script);
+        font-size: clamp(2.25rem, 1.4rem + 2.3vw, 3.7rem);
+        font-weight: 400;
+        line-height: 0.86;
+        letter-spacing: 0;
+        text-transform: none;
+        color: #111111;
     }
 
-    .mdl-service-card {
+    .mdl-services-card {
         display: flex;
         flex-direction: column;
-        background-color: #202020;
-        border: 1px solid #303030;
-        transition: border-color 240ms ease;
-    }
-
-    .mdl-service-card:hover {
-        border-color: #a98b55;
-    }
-
-    .mdl-service-card-media {
-        position: relative;
-        overflow: hidden;
-        background-color: #191919;
-    }
-
-    .mdl-service-card-img {
-        width: 100%;
+        justify-content: space-between;
         height: 100%;
-        object-fit: cover;
-        transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+        border: 1px solid rgba(17, 17, 17, 0.26);
+        border-radius: 1.375rem;
+        background-color: transparent;
+        transition:
+            border-color 200ms ease,
+            background-color 200ms ease;
     }
 
-    .mdl-service-card:hover .mdl-service-card-img {
-        transform: scale(1.035);
+    .mdl-services-card:hover {
+        border-color: rgba(17, 17, 17, 0.55);
+        background-color: rgba(17, 17, 17, 0.025);
     }
 
-    .mdl-service-card-title {
+    .mdl-services-number-box {
         font-family: var(--font-display);
-        font-size: clamp(1.75rem, 1.35rem + 0.9vw, 2.35rem);
+        font-size: 1.85rem;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        background-color: #111111;
+        color: #dfba74;
+    }
+
+    .mdl-services-item-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.65rem, 1.25rem + 0.85vw, 2.15rem);
         font-weight: 400;
         line-height: 0.96;
-        letter-spacing: 0.025em;
-        color: #f5f1e8;
-        transition: color 200ms ease;
+        letter-spacing: 0.02em;
+        color: #111111;
     }
 
-    .mdl-service-card:hover .mdl-service-card-title {
-        color: #ddc28d;
+    .mdl-services-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border-radius: 9999px;
+        border: 1px solid rgba(17, 17, 17, 0.28);
+        background-color: rgba(17, 17, 17, 0.035);
+        padding: 0.35rem 0.78rem;
+        font-family: var(--font-portfolio);
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1.2;
+        color: #111111;
     }
 
-    .mdl-service-card-arrow {
+    .mdl-services-cta-arrow {
         transition: transform 180ms ease;
     }
 
-    .mdl-service-card:hover .mdl-service-card-arrow {
+    .mdl-services-cta:hover .mdl-services-cta-arrow {
         transform: translate(2px, -2px);
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .mdl-service-card,
-        .mdl-service-card-img,
-        .mdl-service-card-title,
-        .mdl-service-card-arrow {
+        .mdl-services-card,
+        .mdl-services-cta-arrow {
             transition-duration: 0.01ms;
         }
 
-        .mdl-service-card:hover .mdl-service-card-img,
-        .mdl-service-card:hover .mdl-service-card-arrow {
+        .mdl-services-cta:hover .mdl-services-cta-arrow {
             transform: none;
         }
     }

@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef, useState } from 'react';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export type TechStackItem = {
     name: string;
@@ -48,12 +52,56 @@ export function TrustedByWorkSection({
     secondaryStack = DEFAULT_SECONDARY_TECH,
 }: TrustedByWorkSectionProps) {
     const [isPaused, setIsPaused] = useState(false);
+    const sectionRef = useRef<HTMLElement>(null);
+    const ribbonARef = useRef<HTMLDivElement>(null);
+    const ribbonBRef = useRef<HTMLDivElement>(null);
 
     const ribbonAItems = primaryStack.length > 0 ? primaryStack : DEFAULT_PRIMARY_TECH;
     const ribbonBItems = secondaryStack.length > 0 ? secondaryStack : DEFAULT_SECONDARY_TECH;
 
+    useEffect(() => {
+        const sectionEl = sectionRef.current;
+        const ribbonA = ribbonARef.current;
+        const ribbonB = ribbonBRef.current;
+        if (!sectionEl || !ribbonA || !ribbonB) return;
+
+        const mm = gsap.matchMedia();
+
+        // Tablet & Desktop: smoothly animate diagonal ribbons into horizontal stacked rows on scroll
+        mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+            const ctx = gsap.context(() => {
+                const trigger = {
+                    trigger: sectionEl,
+                    start: 'top 82%',
+                    end: 'top 22%',
+                    scrub: 0.8,
+                    invalidateOnRefresh: true,
+                };
+
+                gsap.to(ribbonA, {
+                    rotation: 0,
+                    yPercent: -50,
+                    ease: 'none',
+                    scrollTrigger: trigger,
+                });
+
+                gsap.to(ribbonB, {
+                    rotation: 0,
+                    yPercent: 50,
+                    ease: 'none',
+                    scrollTrigger: trigger,
+                });
+            }, sectionEl);
+
+            return () => ctx.revert();
+        });
+
+        return () => mm.revert();
+    }, []);
+
     return (
         <section
+            ref={sectionRef}
             aria-label="Technology stack marquee"
             className={`relative z-30 -mt-7 w-full overflow-x-clip bg-transparent pb-0 md:-mt-16 lg:-mt-20 xl:-mt-24 ${
                 isPaused ? 'mdl-marquee-paused' : ''
@@ -78,7 +126,8 @@ export function TrustedByWorkSection({
             <div className="relative mx-auto flex w-full flex-col md:min-h-[14.5rem] md:flex-row md:items-center md:justify-center lg:min-h-[15.5rem] xl:min-h-[16.5rem]">
                 {/* Ribbon A: Champagne Gold (#C6A66B), scrolling LEFT */}
                 <div
-                    className="mdl-marquee-ribbon relative z-10 flex min-h-[3.25rem] w-full items-center border-y border-[#DDC28D]/40 bg-[#C6A66B] py-3 md:absolute md:inset-x-[-12%] md:min-h-[5.5rem] md:w-auto md:-rotate-[2.8deg] md:py-6 lg:min-h-[6.5rem] lg:-rotate-[3.5deg] lg:py-7 xl:min-h-[7.25rem] xl:py-8"
+                    ref={ribbonARef}
+                    className="mdl-marquee-ribbon mdl-ribbon-a-diag relative z-10 flex min-h-[3.25rem] w-full items-center border-y border-[#DDC28D]/40 bg-[#C6A66B] py-3 will-change-transform md:absolute md:inset-x-[-12%] md:min-h-[5.5rem] md:w-auto md:py-6 lg:min-h-[6.5rem] lg:py-7 xl:min-h-[7.25rem] xl:py-8"
                     aria-label="Core languages and frameworks marquee"
                 >
                     <div className="mdl-marquee-track mdl-marquee-track-left">
@@ -120,7 +169,8 @@ export function TrustedByWorkSection({
 
                 {/* Ribbon B: Soft Black (#191919), scrolling RIGHT */}
                 <div
-                    className="mdl-marquee-ribbon relative z-20 flex min-h-[3.25rem] w-full items-center border-y border-[#303030] bg-[#191919] py-3 md:absolute md:inset-x-[-12%] md:min-h-[5.5rem] md:w-auto md:rotate-[3.6deg] md:py-6 md:shadow-[0_18px_42px_rgba(0,0,0,0.65)] lg:min-h-[6.5rem] lg:rotate-[4.5deg] lg:py-7 xl:min-h-[7.25rem] xl:py-8"
+                    ref={ribbonBRef}
+                    className="mdl-marquee-ribbon mdl-ribbon-b-diag relative z-20 flex min-h-[3.25rem] w-full items-center border-y border-[#303030] bg-[#191919] py-3 will-change-transform md:absolute md:inset-x-[-12%] md:min-h-[5.5rem] md:w-auto md:py-6 md:shadow-[0_18px_42px_rgba(0,0,0,0.65)] lg:min-h-[6.5rem] lg:py-7 xl:min-h-[7.25rem] xl:py-8"
                     aria-label="CMS, design, and marketing platforms marquee"
                 >
                     <div className="mdl-marquee-track mdl-marquee-track-right">
