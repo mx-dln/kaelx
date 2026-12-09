@@ -28,7 +28,7 @@ class HeroSettingTest extends TestCase
             ->where('hero.main_heading', 'REALITY')
             ->where('hero.experience_value', '5+')
             ->where('hero.projects_value', '30+')
-            ->has('hero.navigation_links', 5)
+            ->has('hero.navigation_links', 4)
         );
     }
 

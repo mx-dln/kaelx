@@ -8,7 +8,11 @@ export type ProjectFilterCategory =
 
 export type ProjectCategorySlug = Exclude<ProjectFilterCategory, 'all'>;
 
-export type ProjectType = 'Client Work' | 'Personal Product' | 'Institutional Project';
+export type ProjectType =
+    | 'Client Work'
+    | 'Personal Product'
+    | 'Personal Product / Concept'
+    | 'Institutional Project';
 
 export type ProjectGalleryItem = {
     src: string | null;
@@ -42,9 +46,13 @@ export type PortfolioProject = {
     thumbnail: string | null;
     gallery: ProjectGalleryItem[];
     featuredImage: string | null;
+    logoImage?: string | null;
+    isLogoVisual?: boolean;
     imageAlt: string;
     projectUrl: string | null;
     caseStudyUrl: string | null;
+    status?: string | null;
+    impact?: string | null;
     featured: boolean;
     published: boolean;
     year: string;

@@ -76,7 +76,6 @@ function toFormState(source: HeroSettingData): HeroFormState {
                       { label: 'HOME', href: '#home' },
                       { label: 'WORK', href: '#work' },
                       { label: 'SERVICES', href: '#services' },
-                      { label: 'LAB', href: '#lab' },
                       { label: 'ABOUT', href: '#about' },
                   ],
         cta_label: source.cta_label ?? "LET'S WORK",

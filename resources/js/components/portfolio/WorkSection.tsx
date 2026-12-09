@@ -1,629 +1,437 @@
+import FadeContent from '@/components/FadeContent';
 import { ProjectCaseStudyModal } from '@/components/portfolio/ProjectCaseStudyModal';
 import { PORTFOLIO_PROJECTS, TECH_LOGO_MAP } from '@/data/projects';
 import { type PortfolioProject } from '@/types';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, ArrowUpRight, Image as ImageIcon } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, Check } from 'lucide-react';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export interface WorkSectionProps {
+type WorkTypeFilter = 'all' | 'personal' | 'client' | 'institutional';
+
+const WORK_FILTERS: { id: WorkTypeFilter; label: string }[] = [
+    { id: 'all', label: 'All' },
+    { id: 'personal', label: 'Personal Products' },
+    { id: 'client', label: 'Client Work' },
+    { id: 'institutional', label: 'Institutional Projects' },
+];
+
+function matchesWorkFilter(project: PortfolioProject, filter: WorkTypeFilter): boolean {
+    if (filter === 'all') return true;
+    if (filter === 'personal') {
+        return project.projectType === 'Personal Product' || project.projectType === 'Personal Product / Concept';
+    }
+    if (filter === 'client') {
+        return project.projectType === 'Client Work';
+    }
+    return project.projectType === 'Institutional Project';
+}
+
+interface WorkSectionProps {
     projects?: PortfolioProject[];
 }
 
-function ProjectExhibitionMedia({ project, index }: { project: PortfolioProject; index: number }) {
-    const image = project.featuredImage ?? project.thumbnail;
-
-    if (image) {
-        return (
-            <div className="mdl-project-media relative aspect-[16/10] w-full overflow-hidden bg-[#080A08]">
-                <img
-                    src={image}
-                    alt={project.imageAlt}
-                    loading="lazy"
-                    decoding="async"
-                    width={1600}
-                    height={1000}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-                    onError={(event) => {
-                        event.currentTarget.style.display = 'none';
-                        event.currentTarget.parentElement?.classList.add('is-missing');
-                    }}
-                />
-                <div className="mdl-project-media__placeholder" aria-hidden="true">
-                    <ImageIcon className="size-5 text-[#C6FF00]" />
-                    <span>PROJECT IMAGE</span>
-                    <strong>{project.title}</strong>
-                    <small>{project.categoryLabel} · Add {project.slug}.webp</small>
-                </div>
-            </div>
-        );
-    }
-
-    return (
-        <div role="img" aria-label={`${project.title} screenshot placeholder`} className="mdl-project-media is-missing relative flex aspect-[16/10] w-full items-center justify-center">
-            <div className="mdl-project-media__placeholder" aria-hidden="true">
-                <ImageIcon className="size-5 text-[#C6FF00]" />
-                <span>PROJECT IMAGE</span>
-                <strong>{project.title}</strong>
-                <small>{project.categoryLabel} · Add {project.slug}.webp</small>
-            </div>
-        </div>
-    );
-}
-
-function StoriesProgress({ count, activeIndex }: { count: number; activeIndex: number }) {
-    return (
-        <div className="mdl-stories-progress" role="list" aria-label={`Project ${activeIndex + 1} of ${count}`}>
-            {Array.from({ length: count }, (_, index) => (
-                <span
-                    key={index}
-                    role="listitem"
-                    aria-label={`Project ${index + 1}${index === activeIndex ? ', current' : index < activeIndex ? ', completed' : ', upcoming'}`}
-                    className={`mdl-stories-progress__segment${index <= activeIndex ? ' is-filled' : ''}${index === activeIndex ? ' is-active' : ''}`}
-                >
-                    <span />
-                </span>
-            ))}
-        </div>
-    );
-}
-
-function ProjectSlide({
-    project,
-    index,
-    onOpenCaseStudy,
-}: {
-    project: PortfolioProject;
-    index: number;
-    onOpenCaseStudy: (project: PortfolioProject) => void;
-}) {
-    const numberLabel = String(index + 1).padStart(2, '0');
-    // Keep the desktop exhibition composition consistent with the art direction:
-    // editorial copy on the left, project preview on the right.
-    const isMediaFirst = false;
-
-    return (
-        <article className="group grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-[0.78fr_1.5fr] lg:gap-10 xl:gap-16">
-            {/* Editorial Copy Column */}
-            <div
-                className={`flex flex-col items-start gap-4 lg:col-span-5 lg:gap-5 ${
-                    isMediaFirst ? 'lg:order-2' : 'lg:order-1'
-                }`}
-            >
-                <div className="flex items-center gap-4">
-                    <span className="font-display text-4xl leading-none text-[#C6FF00] sm:text-5xl">
-                        {numberLabel}
-                    </span>
-                    <div className="h-7 w-px bg-white/15" aria-hidden="true" />
-                    <div className="flex flex-col">
-                        <span className="font-[Poppins] text-[0.6875rem] font-semibold tracking-[0.2em] text-white/90 uppercase">
-                            {project.projectType}
-                        </span>
-                        <span className="font-[Poppins] text-[0.6875rem] tracking-[0.14em] text-[#A0A0A0] uppercase">
-                            {project.categoryLabel}
-                        </span>
-                    </div>
-                </div>
-
-                <h3 className="mdl-work-stage-title text-white uppercase">{project.title}</h3>
-
-                <p className="max-w-[42ch] font-[Poppins] text-base leading-relaxed text-[#B8B8B8] sm:text-lg">
-                    {project.description}
-                </p>
-
-                {/* Restrained Inline Technology List */}
-                <div className="flex flex-wrap gap-3" aria-label="Technologies">
-                    {project.technologies.slice(0, 5).map((tech) => {
-                        const logo = TECH_LOGO_MAP[tech];
-                        return logo ? <img key={`${project.id}-${tech}`} src={logo} alt={tech} title={tech} width={30} height={30} loading="lazy" className="size-7 object-contain" /> : <span key={`${project.id}-${tech}`} className="text-xs text-white/75">{tech}</span>;
-                    })}
-                </div>
-
-                {/* Minimal Action Row */}
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                    {project.projectUrl ? (
-                        <a
-                            href={project.projectUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-11 items-center gap-2 bg-[#C6FF00] px-5 py-2.5 font-[Poppins] text-xs font-semibold tracking-[0.12em] text-[#080B05] uppercase transition hover:bg-[#D8FF3E] focus-visible:ring-2 focus-visible:ring-[#C6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#030503] focus-visible:outline-hidden"
-                        >
-                            <span>
-                                View Project
-                                <span className="sr-only"> — {project.title}</span>
-                            </span>
-                            <ArrowUpRight className="size-4" aria-hidden="true" />
-                        </a>
-                    ) : null}
-
-                    {project.caseStudy ? (
-                        <button
-                            type="button"
-                            onClick={() => onOpenCaseStudy(project)}
-                            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 px-5 py-2.5 font-[Poppins] text-xs font-semibold tracking-[0.12em] uppercase transition focus-visible:ring-2 focus-visible:ring-[#C6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#030503] focus-visible:outline-hidden ${
-                                project.projectUrl
-                                    ? 'border border-white/20 text-white hover:border-[#C6FF00] hover:text-[#C6FF00]'
-                                    : 'border border-[#C6FF00]/75 text-[#C6FF00] hover:bg-[#C6FF00] hover:text-[#080B05]'
-                            }`}
-                        >
-                            <span>
-                                View Case Study
-                                <span className="sr-only"> — {project.title}</span>
-                            </span>
-                            <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-                        </button>
-                    ) : null}
-                </div>
-            </div>
-
-            {/* Large Visual Showcase Column */}
-            <div className={`w-full min-w-0 ${isMediaFirst ? 'lg:order-1' : 'lg:order-2'}`}>
-                <ProjectExhibitionMedia project={project} index={index} />
-            </div>
-        </article>
-    );
-}
-
 export function WorkSection({ projects = PORTFOLIO_PROJECTS }: WorkSectionProps) {
-    const publishedProjects = useMemo(() => projects.filter((p) => p.published), [projects]);
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [selectedProject, setSelectedProject] = useState<{ project: PortfolioProject; index: number } | null>(null);
-    const activeIndexRef = useRef(0);
+    const publishedProjects = useMemo(
+        () =>
+            projects
+                .filter((project) => project.published)
+                .map((project, catalogIndex) => ({
+                    project,
+                    catalogIndex,
+                })),
+        [projects],
+    );
 
-    const pinSectionRef = useRef<HTMLElement>(null);
-    const viewportRef = useRef<HTMLDivElement>(null);
-    const trackRef = useRef<HTMLDivElement>(null);
-    const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
-    const tabletPanelRefs = useRef<(HTMLElement | null)[]>([]);
-    const mobilePanelRefs = useRef<(HTMLElement | null)[]>([]);
+    const [activeFilter, setActiveFilter] = useState<WorkTypeFilter>('all');
+    const [hasFiltered, setHasFiltered] = useState(false);
+    const [activeModal, setActiveModal] = useState<{ project: PortfolioProject; index: number } | null>(null);
+    const sectionRef = useRef<HTMLElement>(null);
+    const stackListRef = useRef<HTMLDivElement>(null);
 
-    // Desktop: one pinned ScrollTrigger with explicit, centered project navigation.
+    const handleFilterSelect = (filterId: WorkTypeFilter) => {
+        setHasFiltered(true);
+        setActiveFilter(filterId);
+    };
+
+    const filterCounts = useMemo(
+        () => ({
+            all: publishedProjects.length,
+            personal: publishedProjects.filter(({ project }) => matchesWorkFilter(project, 'personal')).length,
+            client: publishedProjects.filter(({ project }) => matchesWorkFilter(project, 'client')).length,
+            institutional: publishedProjects.filter(({ project }) => matchesWorkFilter(project, 'institutional')).length,
+        }),
+        [publishedProjects],
+    );
+
+    const visibleProjects = useMemo(
+        () => publishedProjects.filter(({ project }) => matchesWorkFilter(project, activeFilter)),
+        [publishedProjects, activeFilter],
+    );
+
     useEffect(() => {
-        const pinSection = pinSectionRef.current;
-        const viewport = viewportRef.current;
-        const track = trackRef.current;
-        if (!pinSection || !viewport || !track || publishedProjects.length === 0) return;
+        const list = stackListRef.current;
+        if (!list) return;
 
         const mm = gsap.matchMedia();
 
-        mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-            let trigger: ScrollTrigger | null = null;
-            let transitioning = false;
-            let consumedWheelGesture = false;
-            let accumulatedWheel = 0;
-            let lastWheelDirection = 0;
-            let wheelIdleTimer: ReturnType<typeof setTimeout> | undefined;
+        mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+            const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-work-card]'));
+            if (cards.length <= 1) return;
 
-            const setIndex = (index: number) => {
-                activeIndexRef.current = index;
-                setActiveIndex((previous) => previous === index ? previous : index);
-            };
+            const ctx = gsap.context(() => {
+                cards.forEach((card, index) => {
+                    const inner = card.firstElementChild as HTMLElement | null;
+                    if (!inner) return;
+                    gsap.set(inner, { opacity: 1 });
 
-            const updatePerspective = () => {
-                const vpRect = viewport.getBoundingClientRect();
-                const vpCenter = vpRect.left + vpRect.width / 2;
+                    const nextCard = cards[index + 1];
+                    if (!nextCard) return;
 
-                panelRefs.current.forEach((panel, idx) => {
-                    if (!panel) return;
-                    const composition = panel.querySelector('article');
-                    const parts = composition ? Array.from(composition.children) : [panel];
-                    const rects = parts.map((part) => part.getBoundingClientRect());
-                    const left = Math.min(...rects.map((rect) => rect.left));
-                    const right = Math.max(...rects.map((rect) => rect.right));
-                    const compositionCenter = (left + right) / 2;
-                    const rawNorm = (compositionCenter - vpCenter) / Math.max(1, vpRect.width * 0.72);
-                    const normalized = Math.max(-1.35, Math.min(1.35, rawNorm));
-                    const absNorm = Math.abs(normalized);
-
-                    const rotateY = -normalized * 10;
-                    const scale = 1 - absNorm * 0.08;
-                    const translateZ = -absNorm * 65;
-                    const opacity = absNorm < 0.48 ? 1 : Math.max(0.1, 1 - absNorm * 0.82);
-
-                    panel.style.transform = `translate3d(0, 0, ${translateZ.toFixed(1)}px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
-                    panel.style.opacity = opacity.toFixed(3);
+                    // Subtle content dim on the covered card as the next card slides smoothly over it
+                    gsap.to(inner, {
+                        opacity: 0.45,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: nextCard,
+                            start: 'top 78%',
+                            end: () => {
+                                const stickyTop = parseFloat(getComputedStyle(nextCard).top) || 120;
+                                return `top ${Math.round(stickyTop + 16)}px`;
+                            },
+                            scrub: true,
+                            invalidateOnRefresh: true,
+                        },
+                    });
                 });
-            };
+            }, list);
 
-            const getCenteredX = (index: number) => {
-                const panel = panelRefs.current[index];
-                if (!panel) return Number(gsap.getProperty(track, 'x')) || 0;
-
-                // Measure the slide without its neighbor-preview perspective transform.
-                const transform = panel.style.transform;
-                panel.style.transform = '';
-                const composition = panel.querySelector('article');
-                const compositionParts = composition ? Array.from(composition.children) : [panel];
-                const partRects = compositionParts.map((part) => part.getBoundingClientRect());
-                const compositionLeft = Math.min(...partRects.map((rect) => rect.left));
-                const compositionRight = Math.max(...partRects.map((rect) => rect.right));
-                panel.style.transform = transform;
-
-                const currentX = Number(gsap.getProperty(track, 'x')) || 0;
-                const viewportRect = viewport.getBoundingClientRect();
-                const viewportCenter = viewportRect.left + viewport.clientWidth / 2;
-                const compositionCenter = (compositionLeft + compositionRight) / 2;
-                return currentX + viewportCenter - compositionCenter;
-            };
-
-            const centerProject = (index: number, immediate = false, onComplete?: () => void) => {
-                const options = {
-                    x: getCenteredX(index),
-                    duration: immediate ? 0 : 0.68,
-                    ease: 'power3.inOut',
-                    onUpdate: updatePerspective,
-                    onComplete,
-                };
-                if (immediate) gsap.set(track, { x: options.x });
-                else gsap.to(track, options);
-                updatePerspective();
-            };
-
-            const releaseWheelLockWhenIdle = () => {
-                if (wheelIdleTimer) clearTimeout(wheelIdleTimer);
-                wheelIdleTimer = setTimeout(() => {
-                    if (transitioning) {
-                        releaseWheelLockWhenIdle();
-                        return;
-                    }
-                    consumedWheelGesture = false;
-                    accumulatedWheel = 0;
-                    lastWheelDirection = 0;
-                }, 260);
-            };
-
-            const navigateTo = (nextIndex: number) => {
-                if (transitioning || nextIndex < 0 || nextIndex >= publishedProjects.length) return;
-                transitioning = true;
-                centerProject(nextIndex, false, () => {
-                    setIndex(nextIndex);
-                    transitioning = false;
-                    if (trigger) {
-                        const step = window.innerHeight;
-                        window.scrollTo(0, trigger.start + nextIndex * step);
-                    }
-                    updatePerspective();
-                    releaseWheelLockWhenIdle();
-                });
-            };
-
-            const handleWheel = (event: WheelEvent) => {
-                if (!trigger?.isActive) return;
-                const direction = Math.sign(event.deltaY);
-                if (direction === 0) return;
-
-                const currentIndex = activeIndexRef.current;
-                const atFirstGoingBack = currentIndex === 0 && direction < 0;
-                const atLastGoingForward = currentIndex === publishedProjects.length - 1 && direction > 0;
-
-                if (atFirstGoingBack || atLastGoingForward) {
-                    if (transitioning || consumedWheelGesture) {
-                        event.preventDefault();
-                        releaseWheelLockWhenIdle();
-                        return;
-                    }
-
-                    if (atLastGoingForward) {
-                        // Project 9 sits one full scroll step before the end. Only a fresh
-                        // wheel gesture advances through the reserved release step.
-                        event.preventDefault();
-                        window.scrollTo(0, trigger.end + Math.max(80, Math.abs(event.deltaY)));
-                    }
-                    // At the first slide, native upward scrolling releases the pin naturally.
-                    return;
-                }
-
-                event.preventDefault();
-                releaseWheelLockWhenIdle();
-                if (transitioning || consumedWheelGesture) return;
-
-                const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE
-                    ? event.deltaY * 16
-                    : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-                        ? event.deltaY * window.innerHeight
-                        : event.deltaY;
-                if (lastWheelDirection !== direction) accumulatedWheel = 0;
-                lastWheelDirection = direction;
-                accumulatedWheel += Math.abs(delta);
-                if (accumulatedWheel < 24) return;
-
-                consumedWheelGesture = true;
-                accumulatedWheel = 0;
-                navigateTo(currentIndex + direction);
-            };
-
-            trigger = ScrollTrigger.create({
-                    trigger: pinSection,
-                    pin: true,
-                    start: 'top top',
-                    // One scroll step per project plus one explicit release step after #9.
-                    end: () => `+=${Math.max(1, publishedProjects.length) * window.innerHeight}`,
-                    invalidateOnRefresh: true,
-                    anticipatePin: 1,
-                    onEnter: (self) => {
-                        setIndex(0);
-                        centerProject(0, true);
-                        window.scrollTo(0, self.start);
-                    },
-                    onEnterBack: (self) => {
-                        const lastIndex = publishedProjects.length - 1;
-                        setIndex(lastIndex);
-                        centerProject(lastIndex, true);
-                        window.scrollTo(0, self.end - window.innerHeight);
-                    },
-                    onLeaveBack: () => {
-                        setIndex(0);
-                        centerProject(0, true);
-                    },
-                });
-
-            const onResize = () => {
-                ScrollTrigger.refresh();
-                requestAnimationFrame(() => {
-                    if (!trigger?.isActive || transitioning) return;
-                    centerProject(activeIndexRef.current, true);
-                    window.scrollTo(0, trigger.start + activeIndexRef.current * window.innerHeight);
-                });
-            };
-
-            window.addEventListener('wheel', handleWheel, { passive: false });
-            window.addEventListener('resize', onResize);
-            centerProject(activeIndexRef.current, true);
-
-            const onLoad = () => ScrollTrigger.refresh();
-            window.addEventListener('load', onLoad);
-            document.fonts?.ready?.then(() => ScrollTrigger.refresh()).catch(() => {});
-
-            return () => {
-                window.removeEventListener('wheel', handleWheel);
-                window.removeEventListener('resize', onResize);
-                window.removeEventListener('load', onLoad);
-                if (wheelIdleTimer) clearTimeout(wheelIdleTimer);
-                trigger?.kill();
-                gsap.killTweensOf(track);
-                gsap.set(track, { clearProps: 'transform' });
-                panelRefs.current.forEach((panel) => {
-                    if (!panel) return;
-                    panel.style.transform = '';
-                    panel.style.opacity = '';
-                });
-            };
+            return () => ctx.revert();
         });
 
+        let timerId: ReturnType<typeof setTimeout> | undefined;
+        if (hasFiltered) {
+            const section = sectionRef.current;
+            if (section) {
+                const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+                timerId = setTimeout(() => {
+                    ScrollTrigger.refresh();
+                    const navHeight =
+                        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mdl-nav-height')) || 89;
+                    const targetY = Math.max(0, Math.round(window.scrollY + section.getBoundingClientRect().top - navHeight));
+                    window.scrollTo({
+                        top: targetY,
+                        behavior: prefersReduced ? 'auto' : 'smooth',
+                    });
+                }, 60);
+            }
+        }
+
         return () => {
+            if (timerId !== undefined) clearTimeout(timerId);
             mm.revert();
         };
-    }, [publishedProjects.length]);
+    }, [visibleProjects.length, activeFilter, hasFiltered]);
 
-    // Tablet and mobile keep native vertical scrolling; track the card nearest the viewport center.
-    useEffect(() => {
-        if (publishedProjects.length === 0) return;
-        const cards = [...tabletPanelRefs.current, ...mobilePanelRefs.current];
-        const updateVisibleCard = () => {
-            const centerY = window.innerHeight / 2;
-            let closestIndex = -1;
-            let closestDistance = Infinity;
-            for (let index = 0; index < publishedProjects.length; index += 1) {
-                const tabletCard = tabletPanelRefs.current[index];
-                const mobileCard = mobilePanelRefs.current[index];
-                const card = tabletCard?.getClientRects().length ? tabletCard : mobileCard;
-                if (!card || card.getClientRects().length === 0) continue;
-                const rect = card.getBoundingClientRect();
-                const distance = Math.abs(rect.top + rect.height / 2 - centerY);
-                if (distance < closestDistance) {
-                    closestDistance = distance;
-                    closestIndex = index;
-                }
-            }
-            if (closestIndex >= 0) setActiveIndex((prev) => prev === closestIndex ? prev : closestIndex);
-        };
-        const observer = new IntersectionObserver((entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) updateVisibleCard();
-        }, { rootMargin: '-25% 0px -25% 0px', threshold: [0.2, 0.45, 0.7] });
+    const visibleCountLabel = String(visibleProjects.length).padStart(2, '0');
+    const totalCountLabel = String(publishedProjects.length).padStart(2, '0');
 
-        cards.forEach((card) => card && observer.observe(card));
-        window.addEventListener('resize', updateVisibleCard);
-        return () => {
-            observer.disconnect();
-            window.removeEventListener('resize', updateVisibleCard);
-        };
-    }, [publishedProjects.length]);
-
-    // Reduced-motion fallback keeps the interaction native without creating a second pin.
-    useEffect(() => {
-        if (publishedProjects.length === 0) return;
-        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-        if (!mediaQuery.matches) return;
-        setActiveIndex(0);
-    }, [publishedProjects.length]);
-
-    const totalFormatted = String(publishedProjects.length).padStart(2, '0');
-    const activeFormatted = String(activeIndex + 1).padStart(2, '0');
     return (
-        <>
-            {/* DESKTOP (>= 1024px) Pinned Horizontal Scroll Experience */}
-            <section
-                ref={pinSectionRef}
-                aria-label="Selected work horizontal showcase"
-                className="relative hidden h-svh w-full flex-col justify-between overflow-hidden bg-[#030503] pt-[var(--mdl-nav-height)] lg:flex"
-            >
-                {/* Minimal Top Progress HUD */}
-                <div className="mdl-container relative z-20 flex flex-col gap-3 pt-6">
-                    <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-baseline gap-4">
-                            <span className="font-[Poppins] text-xs font-semibold tracking-[0.26em] text-[#A0A0A0] uppercase">
-                                SELECTED WORK
-                            </span>
-                            <span className="font-mono text-sm tracking-wider" aria-live="polite">
-                                <span className="font-semibold text-[#C6FF00]">{activeFormatted}</span>
-                                <span className="mx-1.5 text-white/30">/</span>
-                                <span className="text-[#A0A0A0]">{totalFormatted}</span>
-                            </span>
-                        </div>
+        <section
+            ref={sectionRef}
+            id="work"
+            aria-labelledby="work-section-heading"
+            className="mdl-work-section relative z-20 scroll-mt-[var(--mdl-nav-height)] py-16 sm:py-20 lg:py-24"
+        >
+            <div className="mdl-container relative z-10">
+                <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start lg:gap-10 xl:gap-14">
+                    {/* LEFT COLUMN (~33%): Sticky Editorial Introduction, Filter Chips & Project Count */}
+                    <aside className="lg:sticky lg:top-[calc(var(--mdl-nav-height)+2rem)] lg:col-span-4 lg:self-start">
+                        <FadeContent duration={0.8} blur={true} ease="power2.out" threshold={0.12} once={true}>
+                            <p className="mdl-work-eyebrow mb-3">Selected Work</p>
 
-                        <span className="font-[Poppins] text-[0.6875rem] font-medium tracking-[0.22em] text-[#A0A0A0] uppercase">
-                            SCROLL TO EXPLORE →
-                        </span>
-                    </div>
+                            <h2 id="work-section-heading" className="mdl-work-v1-heading uppercase">
+                                Built for <span className="text-[#C6A66B]">real work,</span> not just pretty screens.
+                            </h2>
 
-                    <StoriesProgress count={publishedProjects.length} activeIndex={activeIndex} />
-                </div>
+                            <p className="mt-4 max-w-[38ch] font-[Poppins] text-sm leading-relaxed text-[#A1A1A1]">
+                                From custom business systems and healthcare platforms to web applications and client websites,
+                                here is a curated selection of shipped products and production builds.
+                            </p>
+                        </FadeContent>
 
-                {/* Horizontal 3D Perspective Viewport & Track */}
-                <div ref={viewportRef} className="mdl-horizontal-viewport relative flex min-h-0 flex-1 items-center overflow-hidden py-5 lg:py-8">
-                    <div
-                        ref={trackRef}
-                        className="flex h-full items-center gap-[6vw] px-[6vw]"
-                        style={{ width: 'max-content' }}
-                    >
-                        {publishedProjects.map((project, index) => (
-                            <div
-                                key={project.id}
-                                ref={(el) => {
-                                    panelRefs.current[index] = el;
-                                }}
-                                className="mdl-horizontal-panel flex h-full w-[88vw] max-w-[100rem] shrink-0 items-center"
-                            >
-                                <ProjectSlide
-                                    project={project}
-                                    index={index}
-                                    onOpenCaseStudy={(p) => setSelectedProject({ project: p, index })}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Subtle Bottom Index Line */}
-                <div className="mdl-container relative z-20 flex items-center justify-between pb-6 text-[0.6875rem] tracking-[0.18em] text-[#A0A0A0] uppercase">
-                    <span>{publishedProjects[activeIndex]?.title ?? ''}</span>
-                    <span>{publishedProjects[activeIndex]?.projectType ?? ''}</span>
-                </div>
-            </section>
-
-            {/* TABLET (768px–1023px): vertical editorial panels with full-size media */}
-            <section
-                aria-label="Selected work tablet showcase"
-                className="relative hidden w-full bg-[#030503] py-14 md:block lg:hidden"
-            >
-                <div className="mdl-container mb-8 space-y-3">
-                    <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-baseline gap-3">
-                            <span className="font-[Poppins] text-xs font-semibold tracking-[0.22em] text-[#A0A0A0] uppercase">
-                                SELECTED WORK
-                            </span>
-                            <span className="font-mono text-xs tracking-wider" aria-live="polite">
-                                <span className="font-semibold text-[#C6FF00]">{activeFormatted}</span>
-                                <span className="mx-1 text-white/30">/</span>
-                                <span className="text-[#A0A0A0]">{totalFormatted}</span>
-                            </span>
-                        </div>
-                        <span className="font-[Poppins] text-[0.6875rem] tracking-[0.18em] text-[#A0A0A0] uppercase">
-                            SCROLL TO EXPLORE
-                        </span>
-                    </div>
-
-                    <StoriesProgress count={publishedProjects.length} activeIndex={activeIndex} />
-                </div>
-
-                <div className="mdl-container grid gap-10">
-                    {publishedProjects.map((project, index) => (
-                        <div
-                            key={`tablet-${project.id}`}
-                            ref={(el) => { tabletPanelRefs.current[index] = el; }}
-                            className="border border-white/10 bg-[#070907] p-6 lg:p-8"
+                        <FadeContent
+                            duration={0.8}
+                            blur={true}
+                            ease="power2.out"
+                            threshold={0.12}
+                            delay={0.14}
+                            once={true}
                         >
-                            <ProjectSlide
-                                project={project}
-                                index={index}
-                                onOpenCaseStudy={(p) => setSelectedProject({ project: p, index })}
-                            />
-                        </div>
-                    ))}
-                </div>
-            </section>
+                            {/* Category Filter Chips */}
+                            <div
+                                role="group"
+                                aria-label="Filter projects by type"
+                                className="mt-6 flex flex-wrap gap-2"
+                            >
+                                {WORK_FILTERS.map((filter) => {
+                                    const isActive = activeFilter === filter.id;
+                                    const count = filterCounts[filter.id];
+                                    return (
+                                        <button
+                                            key={filter.id}
+                                            type="button"
+                                            aria-pressed={isActive}
+                                            onClick={() => handleFilterSelect(filter.id)}
+                                            className="mdl-work-chip"
+                                        >
+                                            <span>{filter.label}</span>
+                                            <span
+                                                className={`text-[10px] ${
+                                                    isActive ? 'text-[#111111]/80' : 'text-[#A1A1A1]/70'
+                                                }`}
+                                            >
+                                                {String(count).padStart(2, '0')}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
 
-            {/* MOBILE (<768px): native vertical project cards, no pinned horizontal scroll */}
-            <section
-                aria-label="Selected work mobile showcase"
-                className="relative w-full bg-[#030503] py-10 md:hidden"
-            >
-                <div className="mdl-container mb-6 space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-baseline gap-3">
-                            <span className="font-[Poppins] text-[0.65rem] font-semibold tracking-[0.18em] text-[#A0A0A0] uppercase">
-                                SELECTED WORK
-                            </span>
-                            <span className="font-mono text-xs tracking-wider" aria-live="polite">
-                                <span className="font-semibold text-[#C6FF00]">{activeFormatted}</span>
-                                <span className="mx-1 text-white/30">/</span>
-                                <span className="text-[#A0A0A0]">{totalFormatted}</span>
-                            </span>
-                        </div>
-                        <span className="font-[Poppins] text-[0.6rem] tracking-[0.16em] text-[#A0A0A0] uppercase">
-                            SELECTED WORK
-                        </span>
+                            {/* Project Count Indicator */}
+                            <div className="mt-6 flex items-center gap-3 border-t border-[#303030] pt-4 font-[Poppins] text-[11px] font-medium tracking-[0.16em] text-[#A1A1A1] uppercase">
+                                <span className="font-semibold text-[#C6A66B]">
+                                    {visibleCountLabel} / {totalCountLabel}
+                                </span>
+                                <span>Projects Shown</span>
+                                <span className="ml-auto text-[#F5F1E8]/60">2024—2026</span>
+                            </div>
+                        </FadeContent>
+                    </aside>
+
+                    {/* RIGHT COLUMN (~67%): Scroll-Driven Stacked Project Cards */}
+                    <div ref={stackListRef} className="mdl-work-stack-list lg:col-span-8">
+                        {visibleProjects.map(({ project, catalogIndex }, visibleIndex) => {
+                            const indexNumber = String(catalogIndex + 1).padStart(2, '0');
+                            const imageSrc = project.featuredImage ?? project.thumbnail;
+                            const cardFeatures = (project.features ?? project.caseStudy?.features ?? []).slice(0, 3);
+                            const isMediaFirstDesktop = catalogIndex % 2 === 1;
+                            const stackStyle = {
+                                zIndex: visibleIndex + 1,
+                            } as CSSProperties;
+
+                            return (
+                                <article
+                                    key={`${activeFilter}-${project.id}`}
+                                    data-work-card
+                                    style={stackStyle}
+                                    className="mdl-work-v1-card rounded-xl"
+                                >
+                                    <div className="grid grid-cols-1 md:h-full md:grid-cols-2">
+                                        {/* Editorial Project Details (Second on mobile; alternates left/right on tablet/desktop) */}
+                                        <FadeContent
+                                            duration={hasFiltered ? 0.55 : 0.8}
+                                            blur={true}
+                                            ease="power2.out"
+                                            trigger={hasFiltered ? 'mount' : 'scroll'}
+                                            threshold={0.08}
+                                            delay={0.04}
+                                            once={true}
+                                            className={`order-2 flex flex-col justify-between p-5 sm:p-6 md:h-full lg:p-7 ${
+                                                isMediaFirstDesktop ? 'md:order-2' : 'md:order-1'
+                                            }`}
+                                        >
+                                            <div>
+                                                {/* Meta Row: Number, Category · Year, Status */}
+                                                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                                                    <span className="mdl-work-card-number">{indexNumber}</span>
+                                                    <span className="font-[Poppins] text-[11px] font-medium tracking-[0.14em] text-[#A1A1A1] uppercase">
+                                                        {project.categoryLabel} · {project.year}
+                                                    </span>
+                                                    {project.status ? (
+                                                        <span className="rounded border border-[#A98B55]/50 bg-[#C6A66B]/10 px-2 py-0.5 font-[Poppins] text-[10px] font-semibold tracking-[0.12em] text-[#DDC28D] uppercase">
+                                                            {project.status}
+                                                        </span>
+                                                    ) : null}
+                                                </div>
+
+                                                {/* Project Title */}
+                                                <h3 className="mdl-work-card-title mt-2 line-clamp-2 uppercase">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setActiveModal({ project, index: catalogIndex })}
+                                                        className="cursor-pointer text-left uppercase focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:ring-offset-4 focus-visible:ring-offset-[#131210] focus-visible:outline-hidden"
+                                                    >
+                                                        {project.title}
+                                                    </button>
+                                                </h3>
+
+                                                {/* Short Description */}
+                                                <p className="mt-2 line-clamp-2 font-[Poppins] text-xs leading-relaxed text-[#A1A1A1] sm:text-[13px]">
+                                                    {project.description}
+                                                </p>
+
+                                                {/* Structured Type, Tech Stack & Key Features */}
+                                                <div className="mt-4 space-y-2.5 border-t border-[#303030]/80 pt-3.5">
+                                                    <div className="grid grid-cols-[5.5rem_1fr] items-baseline gap-2 font-[Poppins] text-[11px]">
+                                                        <span className="font-medium tracking-[0.12em] text-[#A1A1A1]/80 uppercase">
+                                                            Type
+                                                        </span>
+                                                        <span className="truncate font-medium text-[#F5F1E8]/90">
+                                                            {project.projectType} · {project.categoryLabel}
+                                                        </span>
+                                                    </div>
+
+                                                    {project.technologies.length > 0 ? (
+                                                        <div className="grid grid-cols-[5.5rem_1fr] items-center gap-2">
+                                                            <span className="font-[Poppins] text-[11px] font-medium tracking-[0.12em] text-[#A1A1A1]/80 uppercase">
+                                                                Tech Stack
+                                                            </span>
+                                                            <ul
+                                                                aria-label="Technologies used"
+                                                                className="flex flex-wrap gap-1.5"
+                                                            >
+                                                                {project.technologies.slice(0, 4).map((tech) => {
+                                                                    const iconSrc = TECH_LOGO_MAP[tech];
+                                                                    return (
+                                                                        <li
+                                                                            key={tech}
+                                                                            className="inline-flex items-center gap-1 rounded border border-[#303030] bg-[#1A1917] px-2 py-0.5 font-[Poppins] text-[10.5px] font-medium text-[#F5F1E8]/85"
+                                                                        >
+                                                                            {iconSrc ? (
+                                                                                <img
+                                                                                    src={iconSrc}
+                                                                                    alt=""
+                                                                                    aria-hidden="true"
+                                                                                    className="h-3 w-3 shrink-0 object-contain"
+                                                                                />
+                                                                            ) : null}
+                                                                            <span>{tech}</span>
+                                                                        </li>
+                                                                    );
+                                                                })}
+                                                            </ul>
+                                                        </div>
+                                                    ) : null}
+
+                                                    {cardFeatures.length > 0 ? (
+                                                        <div className="grid grid-cols-[5.5rem_1fr] items-start gap-2 pt-0.5">
+                                                            <span className="font-[Poppins] text-[11px] font-medium tracking-[0.12em] text-[#A1A1A1]/80 uppercase">
+                                                                Features
+                                                            </span>
+                                                            <ul className="space-y-1">
+                                                                {cardFeatures.map((feat) => (
+                                                                    <li
+                                                                        key={feat}
+                                                                        className="flex items-start gap-1.5 font-[Poppins] text-[11px] leading-snug text-[#F5F1E8]/80"
+                                                                    >
+                                                                        <Check
+                                                                            className="mt-0.5 size-3 shrink-0 text-[#C6A66B]"
+                                                                            aria-hidden="true"
+                                                                        />
+                                                                        <span className="line-clamp-1">{feat}</span>
+                                                                    </li>
+                                                                ))}
+                                                            </ul>
+                                                        </div>
+                                                    ) : null}
+                                                </div>
+                                            </div>
+
+                                            {/* Actions Row */}
+                                            <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#303030]/80 pt-3.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setActiveModal({ project, index: catalogIndex })}
+                                                    className="mdl-work-action inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-[#C6A66B] px-3.5 py-2 font-[Poppins] text-[11px] font-semibold tracking-[0.12em] text-[#111111] uppercase transition-colors hover:bg-[#DDC28D] focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131210] focus-visible:outline-hidden"
+                                                >
+                                                    <span>View Case Study</span>
+                                                    <ArrowUpRight
+                                                        className="mdl-work-action-arrow h-3.5 w-3.5"
+                                                        aria-hidden="true"
+                                                    />
+                                                </button>
+
+                                                {project.projectUrl ? (
+                                                    <a
+                                                        href={project.projectUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="mdl-work-action inline-flex items-center gap-1.5 rounded-md border border-[#A98B55]/60 px-3.5 py-2 font-[Poppins] text-[11px] font-medium tracking-[0.12em] text-[#F5F1E8] uppercase transition-colors hover:border-[#DDC28D] hover:text-[#DDC28D] focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#131210] focus-visible:outline-hidden"
+                                                    >
+                                                        <span>Visit Project</span>
+                                                        <ArrowUpRight
+                                                            className="mdl-work-action-arrow h-3.5 w-3.5"
+                                                            aria-hidden="true"
+                                                        />
+                                                    </a>
+                                                ) : null}
+                                            </div>
+                                        </FadeContent>
+
+                                        {/* Full-Bleed Project Visual (Top on mobile; alternates left/right on tablet/desktop) */}
+                                        <FadeContent
+                                            duration={hasFiltered ? 0.55 : 0.8}
+                                            blur={true}
+                                            ease="power2.out"
+                                            trigger={hasFiltered ? 'mount' : 'scroll'}
+                                            threshold={0.08}
+                                            delay={0.12}
+                                            once={true}
+                                            className={`order-1 border-b border-[#303030] md:h-full md:border-b-0 ${
+                                                isMediaFirstDesktop ? 'md:order-1 md:border-r' : 'md:order-2 md:border-l'
+                                            }`}
+                                        >
+                                            <button
+                                                type="button"
+                                                onClick={() => setActiveModal({ project, index: catalogIndex })}
+                                                aria-label={`Open ${project.title} case study`}
+                                                className="block aspect-[16/10] w-full cursor-pointer overflow-hidden bg-[#181816] text-left focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:outline-hidden md:aspect-auto md:h-full"
+                                            >
+                                                {imageSrc ? (
+                                                    <img
+                                                        src={imageSrc}
+                                                        alt={project.imageAlt || `${project.title} preview`}
+                                                        loading={visibleIndex < 3 ? 'eager' : 'lazy'}
+                                                        decoding="async"
+                                                        className={
+                                                            project.isLogoVisual
+                                                                ? 'h-full w-full object-contain p-10 transition-transform duration-500'
+                                                                : 'mdl-work-media-img'
+                                                        }
+                                                    />
+                                                ) : (
+                                                    <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-6 text-center">
+                                                        <span className="font-[Poppins] text-xs tracking-[0.16em] text-[#A1A1A1] uppercase">
+                                                            {indexNumber} / {project.categoryLabel}
+                                                        </span>
+                                                        <strong className="font-display text-2xl tracking-wide text-[#F5F1E8] uppercase">
+                                                            {project.title}
+                                                        </strong>
+                                                    </div>
+                                                )}
+                                            </button>
+                                        </FadeContent>
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
-                    <StoriesProgress count={publishedProjects.length} activeIndex={activeIndex} />
                 </div>
+            </div>
 
-                <div className="mdl-container grid gap-8">
-                    {publishedProjects.map((project, index) => (
-                        <article key={`mobile-${project.id}`} ref={(el) => { mobilePanelRefs.current[index] = el; }} className="border border-white/10 bg-[#070907] p-4">
-                            <ProjectSlide
-                                project={project}
-                                index={index}
-                                onOpenCaseStudy={(p) => setSelectedProject({ project: p, index })}
-                            />
-                        </article>
-                    ))}
-                </div>
-            </section>
-
-            {/* Next Section Transition — Normal Vertical Flow Resumes Cleanly After Pin Release */}
-            <section
-                aria-labelledby="work-closing-cta"
-                className="relative w-full border-t border-white/10 bg-[#030503] py-20 sm:py-24 lg:py-28"
-            >
-                <div className="mdl-container flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-                    <div className="space-y-3">
-                        <p className="font-[Poppins] text-xs font-semibold tracking-[0.24em] text-[#C6FF00] uppercase">
-                            NEXT CHAPTER
-                        </p>
-                        <h2 id="work-closing-cta" className="mdl-work-cta-heading text-white uppercase">
-                            Have a project in <span className="text-[#C6FF00]">mind?</span>
-                        </h2>
-                        <p className="font-[Poppins] text-base text-[#A0A0A0] sm:text-lg">
-                            Let&apos;s turn your next idea into something real.
-                        </p>
-                    </div>
-
-                    <a
-                        href="#contact"
-                        className="mdl-cta-button inline-flex min-h-12 shrink-0 items-center justify-center gap-2.5 px-7 py-3 uppercase focus-visible:ring-2 focus-visible:ring-[#C6FF00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#030503] focus-visible:outline-hidden"
-                    >
-                        <span>LET&apos;S BUILD SOMETHING</span>
-                        <img
-                            src="/images/hero/arrow-up-right.svg"
-                            alt=""
-                            aria-hidden="true"
-                            width={13}
-                            height={13}
-                            className="mdl-cta-arrow block shrink-0"
-                        />
-                    </a>
-                </div>
-            </section>
-
-            {/* Reusable Native <dialog> Case Study Modal */}
-            <ProjectCaseStudyModal
-                project={selectedProject?.project ?? null}
-                projectIndex={selectedProject?.index ?? 0}
-                onClose={() => setSelectedProject(null)}
-            />
-        </>
+            {activeModal ? (
+                <ProjectCaseStudyModal
+                    project={activeModal.project}
+                    projectIndex={activeModal.index}
+                    projects={publishedProjects.map((entry) => entry.project)}
+                    onClose={() => setActiveModal(null)}
+                    onSelectProject={(project, index) => setActiveModal({ project, index })}
+                />
+            ) : null}
+        </section>
     );
 }
 

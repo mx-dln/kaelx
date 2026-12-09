@@ -83,7 +83,7 @@ const ATLAS_CELL_W = 60;
 const ATLAS_CELL_H = 100;
 const ATLAS_COLUMNS = 16;
 const FONT_SCALE = 0.78;
-const DEFAULT_COLORS = ['#86B900', '#A8E600', '#C6FF00', '#E5FF75'];
+const DEFAULT_COLORS = ['#7A6238', '#A98B55', '#C6A66B', '#DDC28D'];
 const DEFAULT_CHARACTERS = ' .:-=+*#%@';
 const DEFAULT_FONT = '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
 const SHAPES: Record<string, number> = { horizon: 0, pinch: 1, rise: 2, eclipse: 3 };

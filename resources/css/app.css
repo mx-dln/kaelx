@@ -5,6 +5,7 @@
 @import './hero.css';
 @import './trusted-work.css';
 @import './work.css';
+@import './services.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
@@ -20,12 +21,15 @@
     --font-script:
         'Luxurious Script', Georgia, cursive;
 
-    --color-mdl-bg: #030503;
-    --color-mdl-surface: #111214;
-    --color-mdl-lime: #c6ff00;
-    --color-mdl-lime-soft: #d8ff3e;
-    --color-mdl-lime-secondary: #a8e600;
-    --color-mdl-muted: #b8b8b8;
+    --color-mdl-bg: #111111;
+    --color-mdl-bg-secondary: #191919;
+    --color-mdl-surface: #202020;
+    --color-mdl-accent: #c6a66b;
+    --color-mdl-accent-hover: #ddc28d;
+    --color-mdl-accent-muted: #a98b55;
+    --color-mdl-ivory: #f5f1e8;
+    --color-mdl-muted: #a1a1a1;
+    --color-mdl-border: #303030;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -171,5 +175,38 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    html,
+    body,
+    .mdl-case-dialog {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(169, 139, 85, 0.42) transparent;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .mdl-case-dialog::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    html::-webkit-scrollbar-track,
+    body::-webkit-scrollbar-track,
+    .mdl-case-dialog::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    html::-webkit-scrollbar-thumb,
+    body::-webkit-scrollbar-thumb,
+    .mdl-case-dialog::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background-color: rgba(169, 139, 85, 0.38);
+    }
+
+    html::-webkit-scrollbar-thumb:hover,
+    body::-webkit-scrollbar-thumb:hover,
+    .mdl-case-dialog::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(198, 166, 107, 0.68);
     }
 }

@@ -1,5 +1,6 @@
 import { PortfolioHero } from '@/components/portfolio/portfolio-hero';
 import { PortfolioNavbar } from '@/components/portfolio/portfolio-navbar';
+import { ServicesPreviewSection } from '@/components/portfolio/ServicesPreviewSection';
 import { TrustedByWorkSection } from '@/components/portfolio/TrustedByWorkSection';
 import { WorkSection } from '@/components/portfolio/WorkSection';
 import { type HeroSettingData } from '@/types';
@@ -16,7 +17,6 @@ const FALLBACK_HERO: HeroSettingData = {
         { label: 'HOME', href: '#home' },
         { label: 'WORK', href: '#work' },
         { label: 'SERVICES', href: '#services' },
-        { label: 'LAB', href: '#lab' },
         { label: 'ABOUT', href: '#about' },
     ],
     cta_label: "LET'S WORK",
@@ -61,10 +61,10 @@ export default function Welcome({ hero = FALLBACK_HERO }: WelcomeProps) {
                 <meta name="description" content={activeHero.description} />
             </Head>
 
-            <div className="mdl-portfolio-shell min-h-dvh w-full overflow-x-clip bg-[#030503] text-white">
+            <div className="mdl-portfolio-shell min-h-dvh w-full overflow-x-clip bg-[#111111] text-[#F5F1E8]">
                 <a
                     href="#home-main"
-                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[#c6ff00] focus:px-4 focus:py-2 focus:font-semibold focus:text-[#111214]"
+                    className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-[#C6A66B] focus:px-4 focus:py-2 focus:font-semibold focus:text-[#111111]"
                 >
                     Skip to main content
                 </a>
@@ -75,6 +75,7 @@ export default function Welcome({ hero = FALLBACK_HERO }: WelcomeProps) {
                     <PortfolioHero hero={activeHero} />
                     <TrustedByWorkSection />
                     <WorkSection />
+                    <ServicesPreviewSection />
                 </main>
             </div>
         </>

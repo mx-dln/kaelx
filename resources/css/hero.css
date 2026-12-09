@@ -1,13 +1,15 @@
-/* MDL Portfolio — Modular Navigation & Hero Styles */
+/* MDL Portfolio — Modular Navigation & Hero Styles (Black + Champagne Gold) */
 
 :root {
-    --mdl-bg: #030503;
-    --mdl-surface: #111214;
-    --mdl-lime: #c6ff00;
-    --mdl-lime-soft: #d8ff3e;
-    --mdl-lime-secondary: #a8e600;
-    --mdl-white: #ffffff;
-    --mdl-muted: #b8b8b8;
+    --mdl-bg: #111111;
+    --mdl-bg-secondary: #191919;
+    --mdl-surface: #202020;
+    --mdl-accent: #c6a66b;
+    --mdl-accent-hover: #ddc28d;
+    --mdl-accent-muted: #a98b55;
+    --mdl-ivory: #f5f1e8;
+    --mdl-muted: #a1a1a1;
+    --mdl-border: #303030;
     --mdl-nav-height: 4.5rem;
 }
 
@@ -20,7 +22,7 @@
 @layer components {
     .mdl-portfolio-shell {
         background-color: var(--mdl-bg);
-        color: var(--mdl-white);
+        color: var(--mdl-ivory);
         font-family: var(--font-portfolio);
     }
 
@@ -42,23 +44,74 @@
         }
     }
 
-    /* Fluid typography adhering to <= 2.5x min-to-max ratio for WCAG 1.4.4 */
-    .mdl-hero-display-fallback {
+    /* Fluid editable display heading with champagne-gold gradient and subtle reflection */
+    .mdl-hero-display {
+        position: relative;
         font-family: var(--font-display);
         font-size: clamp(5.5rem, 2.2rem + 9vw, 13.75rem);
-        line-height: 0.83;
-        letter-spacing: 0.01em;
-        background-image: linear-gradient(180deg, #d8ff3e 0%, #c6ff00 32%, #6ba106 68%, #152105 100%);
+        font-weight: 400;
+        line-height: 0.82;
+        letter-spacing: -0.01em;
+        background-image: linear-gradient(
+            180deg,
+            #fff5dc 0%,
+            #f0d8a4 24%,
+            #ddc28d 54%,
+            #c6a66b 82%,
+            #8d703e 100%
+        );
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 8px 24px rgba(10, 10, 10, 0.85))
+            drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+    }
+
+    .mdl-hero-display::after {
+        content: attr(data-text);
+        position: absolute;
+        left: 0;
+        top: 97%;
+        z-index: 0;
+        pointer-events: none;
+        user-select: none;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        background-image: linear-gradient(
+            180deg,
+            rgba(44, 36, 22, 0.2) 0%,
+            rgba(169, 139, 85, 0.5) 45%,
+            #c6a66b 85%,
+            #ddc28d 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        transform: scaleY(-0.72);
+        transform-origin: top center;
+        opacity: 0.16;
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.75) 0%,
+            rgba(0, 0, 0, 0.25) 38%,
+            transparent 78%
+        );
+        mask-image: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.75) 0%,
+            rgba(0, 0, 0, 0.25) 38%,
+            transparent 78%
+        );
     }
 
     .mdl-hero-script {
         font-family: var(--font-script);
         font-size: clamp(3.125rem, 1.35rem + 4.7vw, 7.25rem);
         line-height: 0.86;
-        color: var(--mdl-white);
+        color: var(--mdl-ivory);
     }
 
     .mdl-hero-reality {
@@ -66,7 +119,7 @@
         font-size: clamp(3.125rem, 1.35rem + 4.7vw, 7.25rem);
         line-height: 0.85;
         letter-spacing: 0.02em;
-        color: var(--mdl-white);
+        color: var(--mdl-ivory);
     }
 
     .mdl-hero-designation {
@@ -74,14 +127,14 @@
         font-size: clamp(1.125rem, 0.82rem + 0.8vw, 1.75rem);
         line-height: 1.34;
         letter-spacing: 0.01em;
-        color: var(--mdl-lime);
+        color: var(--mdl-accent);
     }
 
     .mdl-hero-description {
         font-family: var(--font-portfolio);
         font-size: clamp(0.95rem, 0.8rem + 0.42vw, 1.25rem);
         line-height: 1.58;
-        color: rgba(255, 255, 255, 0.92);
+        color: rgba(245, 241, 232, 0.88);
         text-wrap: pretty;
         max-inline-size: 36ch;
     }
@@ -91,14 +144,14 @@
         font-size: clamp(1.875rem, 1.35rem + 1.3vw, 3rem);
         font-weight: 600;
         line-height: 1;
-        color: var(--mdl-lime);
+        color: var(--mdl-accent);
     }
 
     .mdl-hero-stat-label {
         font-family: var(--font-portfolio);
         font-size: clamp(0.8125rem, 0.76rem + 0.2vw, 0.95rem);
         line-height: 1.28;
-        color: rgba(255, 255, 255, 0.92);
+        color: rgba(245, 241, 232, 0.88);
     }
 
     .mdl-nav-link {
@@ -108,19 +161,19 @@
         font-weight: 700;
         line-height: 1.5;
         letter-spacing: 0.04em;
-        color: var(--mdl-white);
+        color: var(--mdl-ivory);
         transition: color 180ms ease;
     }
 
     .mdl-nav-link:hover,
     .mdl-nav-link:focus-visible {
-        color: var(--mdl-lime);
+        color: var(--mdl-accent-hover);
     }
 
     /* Current/active section indicator uses both color AND bottom bar (WCAG 1.4.1) */
     .mdl-nav-link[aria-current='page'],
     .mdl-nav-link[data-active='true'] {
-        color: var(--mdl-lime);
+        color: var(--mdl-accent);
     }
 
     .mdl-nav-link[aria-current='page']::after,
@@ -130,8 +183,7 @@
         inset-inline: 0;
         inset-block-end: -0.35rem;
         block-size: 2px;
-        background-color: var(--mdl-lime);
-        box-shadow: 0 0 10px rgba(198, 255, 0, 0.65);
+        background-color: var(--mdl-accent);
     }
 
     .mdl-cta-button {
@@ -140,20 +192,18 @@
         font-weight: 600;
         letter-spacing: 0.02em;
         line-height: 1.3;
-        background-color: var(--mdl-lime);
-        color: var(--mdl-surface);
+        background-color: var(--mdl-accent);
+        color: var(--mdl-bg);
         min-block-size: 2.5rem;
         padding-inline: 1.375rem;
         padding-block: 0.4375rem;
         transition:
             background-color 180ms ease,
-            box-shadow 180ms ease,
             transform 180ms ease;
     }
 
     .mdl-cta-button:hover {
-        background-color: var(--mdl-lime-soft);
-        box-shadow: 0 0 22px rgba(198, 255, 0, 0.36);
+        background-color: var(--mdl-accent-hover);
     }
 
     @media (prefers-reduced-motion: no-preference) {

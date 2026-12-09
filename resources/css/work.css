@@ -1,220 +1,193 @@
-/* MDL Portfolio — Pinned Horizontal Work Gallery & Native Case Study Dialog */
+/* MDL Portfolio — V1 Editorial Sticky-Left + Scroll-Driven Stacked Project Cards (Black + Champagne Gold) */
 
 @layer components {
-    .mdl-stories-progress {
-        display: grid;
-        grid-template-columns: repeat(var(--mdl-story-count, 9), minmax(0, 1fr));
-        gap: 0.3rem;
-        width: 100%;
-        height: 3px;
-    }
-
-    .mdl-stories-progress__segment {
-        display: block;
-        min-width: 0;
-        overflow: hidden;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.16);
-    }
-
-    .mdl-stories-progress__segment > span {
-        display: block;
-        width: 100%;
-        height: 100%;
-        background: #c6ff00;
-        transform: scaleX(0);
-        transform-origin: left center;
-        transition: transform 260ms ease-out;
-    }
-
-    .mdl-stories-progress__segment.is-filled > span {
-        transform: scaleX(1);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .mdl-stories-progress__segment > span {
-            transition-duration: 0.01ms;
-        }
-    }
-
-    .mdl-work-stage-title {
-        font-family: var(--font-display);
-        font-size: clamp(2.5rem, 1.35rem + 3vw, 4.75rem);
-        line-height: 0.94;
-        letter-spacing: 0.025em;
-    }
-
-    .mdl-work-stage-title {
-        overflow-wrap: anywhere;
-    }
-
-    .mdl-horizontal-panel > article {
-        grid-template-columns: minmax(0, 0.35fr) minmax(0, 0.65fr);
-        gap: clamp(2rem, 4vw, 5rem);
-        align-items: center;
-    }
-
-    .mdl-horizontal-panel > article > div:last-child {
-        width: 100%;
-        min-width: 0;
-    }
-
-    .mdl-horizontal-panel .mdl-project-media {
-        width: 100%;
-        aspect-ratio: 16 / 10;
-    }
-
-    .mdl-horizontal-panel .mdl-project-media img {
-        object-fit: cover;
-    }
-
-    .mdl-horizontal-panel .mdl-project-media--app img {
-        object-fit: contain;
-    }
-
-    .mdl-horizontal-panel .mdl-project-media {
+    .mdl-work-section {
         position: relative;
-        border: 1px solid rgba(255, 255, 255, 0.16);
+        background-color: #080907;
     }
 
-    .mdl-horizontal-panel > article > div:first-child {
-        grid-column: 1;
-        grid-row: 1;
-        min-width: 0;
-    }
-
-    .mdl-horizontal-panel > article > div:last-child {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
-    .mdl-project-media {
-        background: #080a08;
-        box-shadow: 0 24px 72px rgba(0, 0, 0, 0.42);
-    }
-
-    .mdl-project-media img {
-        position: relative;
-        z-index: 1;
-    }
-
-    .mdl-project-media__placeholder {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0.75rem;
-        padding: 1.5rem;
-        text-align: center;
-        background: radial-gradient(ellipse at 75% 15%, rgba(198, 255, 0, 0.08), transparent 46%), #080a08;
-    }
-
-    .mdl-project-media__placeholder > span {
-        color: #9a9d95;
-        font: 600 0.65rem/1.2 'Poppins', sans-serif;
-        letter-spacing: 0.2em;
-    }
-
-    .mdl-project-media__placeholder strong {
-        color: #fff;
-        font: 400 clamp(2rem, 4.4vw, 4.5rem)/0.95 var(--font-display);
+    .mdl-work-eyebrow {
+        font-family: var(--font-portfolio);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        color: #c6a66b;
         text-transform: uppercase;
     }
 
-    .mdl-project-media__placeholder small {
-        color: #858980;
-        font: 400 0.75rem/1.5 'Poppins', sans-serif;
-    }
-
-    .mdl-project-media.is-missing img {
-        display: none;
-    }
-
-    .mdl-work-cta-heading {
+    .mdl-work-v1-heading {
         font-family: var(--font-display);
-        font-size: clamp(2.25rem, 1.35rem + 2.6vw, 4.25rem);
-        line-height: 0.96;
-        letter-spacing: 0.025em;
+        font-size: clamp(2.5rem, 1.8rem + 2.1vw, 3.85rem);
+        font-weight: 400;
+        line-height: 0.94;
+        letter-spacing: 0.02em;
+        color: #f5f1e8;
     }
 
-    /* Desktop GSAP pinned track + dimensional 3D perspective */
-    .mdl-horizontal-viewport {
-        perspective: 1400px;
-        perspective-origin: 50% 50%;
+    /* V1 Category Filter Chips */
+    .mdl-work-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border-radius: 9999px;
+        border: 1px solid #303030;
+        background-color: #191919;
+        padding: 0.42rem 0.9rem;
+        font-family: var(--font-portfolio);
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        color: #a1a1a1;
+        cursor: pointer;
+        transition:
+            background-color 180ms ease,
+            border-color 180ms ease,
+            color 180ms ease;
     }
 
-    .mdl-horizontal-panel {
-        transform-style: preserve-3d;
-        will-change: transform, opacity;
-        transition: border-color 240ms ease;
+    .mdl-work-chip:hover {
+        border-color: #a98b55;
+        color: #f5f1e8;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .mdl-horizontal-viewport {
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-        }
-
-        .mdl-horizontal-panel {
-            scroll-snap-align: center;
-        }
+    .mdl-work-chip[aria-pressed='true'] {
+        border-color: #c6a66b;
+        background-color: #c6a66b;
+        color: #111111;
+        font-weight: 600;
     }
 
-    @media (min-width: 768px) and (max-width: 1023px) {
-        .mdl-work-stage-title {
-            font-size: clamp(2.75rem, 6vw, 4.8rem);
-        }
-
-        .mdl-project-preview {
-            aspect-ratio: 16 / 9;
-        }
+    .mdl-work-chip:focus-visible {
+        outline: 2px solid #c6a66b;
+        outline-offset: 2px;
     }
 
-    @media (min-width: 1024px) {
-        .mdl-horizontal-panel {
-            padding-block: 0.5rem;
-        }
-
-        .mdl-horizontal-panel .mdl-project-media {
-            max-height: min(58vh, 680px);
-        }
-    }
-
-    @media (max-width: 767px) {
-        .mdl-work-stage-title {
-            font-size: clamp(2.55rem, 13vw, 4.1rem);
-        }
-    }
-
-    /* Native <dialog> Case Study Modal — scoped display under [open] & scroll containment */
-    dialog.mdl-case-dialog {
-        margin: auto;
-        padding: 0;
-        border: 1px solid rgba(198, 255, 0, 0.28);
-        border-radius: 0.25rem;
-        background-color: #070907;
-        color: #ffffff;
-        width: min(calc(100dvw - 1.5rem), 58rem);
-        max-height: calc(100dvh - 2.5rem);
-        overflow: hidden;
-        box-shadow: 0 32px 96px rgba(0, 0, 0, 0.88);
-    }
-
-    dialog.mdl-case-dialog[open] {
+    /* Stacked card track & sticky layering */
+    .mdl-work-stack-list {
         display: flex;
         flex-direction: column;
+        gap: 1.5rem;
     }
 
-    dialog.mdl-case-dialog:modal {
-        overscroll-behavior: contain;
-    }
-
-    dialog.mdl-case-dialog::backdrop {
-        background-color: rgba(3, 5, 3, 0.86);
-        backdrop-filter: blur(8px);
+    .mdl-work-v1-card {
+        position: relative;
         overflow: hidden;
+        border: 1px solid rgba(169, 139, 85, 0.42);
+        background-color: #131210;
+        transform-origin: top center;
+        will-change: transform, opacity;
+        transition:
+            border-color 240ms ease,
+            background-color 240ms ease;
+    }
+
+    /* Tablet: full-cover sticky stacking with uniform card dimensions */
+    @media (min-width: 768px) {
+        .mdl-work-stack-list {
+            gap: 2rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .mdl-work-v1-card {
+            position: sticky;
+            top: calc(var(--mdl-nav-height) + 1.25rem);
+            height: 29.5rem;
+            box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.52);
+        }
+    }
+
+    /* Desktop: full-cover sticky stacking with identical width and height */
+    @media (min-width: 1024px) {
+        .mdl-work-stack-list {
+            gap: 2.5rem;
+            padding-bottom: 2rem;
+        }
+
+        .mdl-work-v1-card {
+            top: calc(var(--mdl-nav-height) + 2rem);
+            height: 30.5rem;
+        }
+    }
+
+    .mdl-work-v1-card:hover,
+    .mdl-work-v1-card:focus-within {
+        border-color: #c6a66b;
+        background-color: #161512;
+    }
+
+    .mdl-work-card-number {
+        font-family: var(--font-display);
+        font-size: 1.45rem;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        color: #c6a66b;
+    }
+
+    .mdl-work-card-title {
+        font-family: var(--font-display);
+        font-size: clamp(1.95rem, 1.45rem + 1.25vw, 2.65rem);
+        font-weight: 400;
+        line-height: 0.94;
+        letter-spacing: 0.02em;
+        color: #e2caa0;
+        transition: color 200ms ease;
+    }
+
+    .mdl-work-v1-card:hover .mdl-work-card-title {
+        color: #f0dbb4;
+    }
+
+    .mdl-work-media-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: left center;
+        transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .mdl-work-v1-card:hover .mdl-work-media-img,
+        .mdl-work-v1-card:focus-within .mdl-work-media-img {
+            transform: scale(1.025);
+        }
+    }
+
+    .mdl-work-action-arrow {
+        transition: transform 180ms ease;
+    }
+
+    .mdl-work-action:hover .mdl-work-action-arrow {
+        transform: translate(2px, -2px);
+    }
+
+    /* Full-Viewport Project Detail Presentation */
+    .mdl-case-dialog {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        max-width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background-color: #0b0b0a;
+        color: #f5f1e8;
+        overflow-y: auto;
+        overflow-x: hidden;
         overscroll-behavior: contain;
+    }
+
+    .mdl-case-dialog::backdrop {
+        background-color: #080907;
+    }
+
+    .mdl-case-title {
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 1.8rem + 2.4vw, 4.1rem);
+        font-weight: 400;
+        line-height: 0.92;
+        letter-spacing: 0.02em;
     }
 }
