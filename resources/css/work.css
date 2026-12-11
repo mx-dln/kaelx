@@ -3,7 +3,7 @@
 @layer components {
     .mdl-work-section {
         position: relative;
-        background-color: #080907;
+        background-color: transparent;
     }
 
     .mdl-work-eyebrow {
@@ -74,6 +74,9 @@
         overflow: hidden;
         border: 1px solid rgba(169, 139, 85, 0.42);
         background-color: #131210;
+        box-shadow:
+            0 12px 35px rgba(0, 0, 0, 0.32),
+            0 3px 10px rgba(0, 0, 0, 0.18);
         transform-origin: top center;
         will-change: transform, opacity;
         transition:
@@ -92,7 +95,6 @@
             position: sticky;
             top: calc(var(--mdl-nav-height) + 1.25rem);
             height: 29.5rem;
-            box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.52);
         }
     }
 

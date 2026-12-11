@@ -2,7 +2,7 @@ import { PortfolioHeroBackground } from '@/components/portfolio/portfolio-hero-b
 import { type HeroSettingData } from '@/types';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,11 +10,98 @@ interface PortfolioHeroProps {
     hero: HeroSettingData;
 }
 
+function parseStatValue(raw: string): { target: number; suffix: string } {
+    const match = raw.trim().match(/^(\d+)(.*)$/);
+    if (!match) return { target: 0, suffix: raw };
+    return {
+        target: Number.parseInt(match[1], 10),
+        suffix: match[2] ?? '',
+    };
+}
+
+const STAT_COUNT_DURATION_MS = 1500;
+
 export function PortfolioHero({ hero }: PortfolioHeroProps) {
     const heroRef = useRef<HTMLElement>(null);
     const bgParallaxRef = useRef<HTMLDivElement>(null);
     const textParallaxRef = useRef<HTMLDivElement>(null);
     const portraitParallaxRef = useRef<HTMLDivElement>(null);
+    const hasCountedRef = useRef(false);
+
+    const expStat = useMemo(() => parseStatValue(hero.experience_value), [hero.experience_value]);
+    const projStat = useMemo(() => parseStatValue(hero.projects_value), [hero.projects_value]);
+
+    const [expCount, setExpCount] = useState<number>(() => {
+        if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            return expStat.target;
+        }
+        return 0;
+    });
+    const [projCount, setProjCount] = useState<number>(() => {
+        if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            return projStat.target;
+        }
+        return 0;
+    });
+
+    useEffect(() => {
+        const heroEl = heroRef.current;
+        if (!heroEl) return;
+
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            hasCountedRef.current = true;
+            setExpCount(expStat.target);
+            setProjCount(projStat.target);
+            return;
+        }
+
+        if (hasCountedRef.current) return;
+
+        let rafId = 0;
+
+        const startCount = () => {
+            if (hasCountedRef.current) return;
+            hasCountedRef.current = true;
+
+            const startTime = performance.now();
+
+            const tick = (now: number) => {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / STAT_COUNT_DURATION_MS, 1);
+                // Cubic ease-out: fast initially, slowing near the final value
+                const eased = 1 - Math.pow(1 - progress, 3);
+
+                setExpCount(Math.round(eased * expStat.target));
+                setProjCount(Math.round(eased * projStat.target));
+
+                if (progress < 1) {
+                    rafId = requestAnimationFrame(tick);
+                } else {
+                    setExpCount(expStat.target);
+                    setProjCount(projStat.target);
+                }
+            };
+
+            rafId = requestAnimationFrame(tick);
+        };
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    observer.disconnect();
+                    startCount();
+                }
+            },
+            { threshold: 0.15 },
+        );
+
+        observer.observe(heroEl);
+
+        return () => {
+            observer.disconnect();
+            if (rafId) cancelAnimationFrame(rafId);
+        };
+    }, [expStat.target, projStat.target]);
 
     useEffect(() => {
         const heroEl = heroRef.current;
@@ -103,7 +190,15 @@ export function PortfolioHero({ hero }: PortfolioHeroProps) {
         >
             <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 md:justify-start">
                 <dt className="mdl-hero-stat-label order-2 max-w-[5.75rem]">{hero.experience_label}</dt>
-                <dd className="mdl-hero-stat-value order-1 shrink-0">{hero.experience_value}</dd>
+                <dd className="mdl-hero-stat-value order-1 inline-grid shrink-0 tabular-nums">
+                    <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+                        {hero.experience_value}
+                    </span>
+                    <span className="col-start-1 row-start-1">
+                        {expCount}
+                        {expStat.suffix}
+                    </span>
+                </dd>
             </div>
 
             <div aria-hidden="true" className="flex h-[2.75rem] w-px shrink-0 items-center justify-center">
@@ -118,7 +213,15 @@ export function PortfolioHero({ hero }: PortfolioHeroProps) {
 
             <div className="flex items-center justify-center gap-2.5 sm:gap-3.5 md:justify-start">
                 <dt className="mdl-hero-stat-label order-2 max-w-[5.75rem]">{hero.projects_label}</dt>
-                <dd className="mdl-hero-stat-value order-1 shrink-0">{hero.projects_value}</dd>
+                <dd className="mdl-hero-stat-value order-1 inline-grid shrink-0 tabular-nums">
+                    <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+                        {hero.projects_value}
+                    </span>
+                    <span className="col-start-1 row-start-1">
+                        {projCount}
+                        {projStat.suffix}
+                    </span>
+                </dd>
             </div>
         </dl>
     );

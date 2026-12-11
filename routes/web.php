@@ -1,12 +1,16 @@
 <?php
 
 use App\Http\Controllers\Admin\HeroSettingController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Models\HeroSetting;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', HomeController::class)->name('home');
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('contact.store');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {

@@ -1,3 +1,6 @@
+import { AboutSection } from '@/components/portfolio/AboutSection';
+import { ContactSection } from '@/components/portfolio/ContactSection';
+import { PortfolioFooter } from '@/components/portfolio/PortfolioFooter';
 import { PortfolioHero } from '@/components/portfolio/portfolio-hero';
 import { PortfolioNavbar } from '@/components/portfolio/portfolio-navbar';
 import { ServicesPreviewSection } from '@/components/portfolio/ServicesPreviewSection';
@@ -18,6 +21,7 @@ const FALLBACK_HERO: HeroSettingData = {
         { label: 'WORK', href: '#work' },
         { label: 'SERVICES', href: '#services' },
         { label: 'ABOUT', href: '#about' },
+        { label: 'CONTACT', href: '#contact' },
     ],
     cta_label: "LET'S WORK",
     cta_destination: '#contact',
@@ -74,9 +78,15 @@ export default function Welcome({ hero = FALLBACK_HERO }: WelcomeProps) {
                 <main id="home-main">
                     <PortfolioHero hero={activeHero} />
                     <TrustedByWorkSection />
-                    <WorkSection />
-                    <ServicesPreviewSection />
+                    <div className="mdl-continuous-canvas">
+                        <WorkSection />
+                        <ServicesPreviewSection />
+                        <AboutSection />
+                        <ContactSection />
+                    </div>
                 </main>
+
+                <PortfolioFooter hero={activeHero} />
             </div>
         </>
     );

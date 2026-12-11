@@ -47,13 +47,81 @@ export function WorkSection({ projects = PORTFOLIO_PROJECTS }: WorkSectionProps)
 
     const [activeFilter, setActiveFilter] = useState<WorkTypeFilter>('all');
     const [hasFiltered, setHasFiltered] = useState(false);
+    const [isFiltering, setIsFiltering] = useState(false);
     const [activeModal, setActiveModal] = useState<{ project: PortfolioProject; index: number } | null>(null);
     const sectionRef = useRef<HTMLElement>(null);
     const stackListRef = useRef<HTMLDivElement>(null);
+    const filterTweenRef = useRef<gsap.core.Tween | null>(null);
+    const scrollTweenRef = useRef<gsap.core.Tween | null>(null);
+
+    const smoothScrollToWork = (prefersReduced: boolean) => {
+        const section = sectionRef.current;
+        if (!section) return;
+
+        scrollTweenRef.current?.kill();
+
+        const navHeight =
+            parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mdl-nav-height')) || 89;
+        const targetY = Math.max(0, Math.round(window.scrollY + section.getBoundingClientRect().top - navHeight));
+
+        if (prefersReduced) {
+            window.scrollTo({ top: targetY, behavior: 'auto' });
+            return;
+        }
+
+        const scrollState = { y: window.scrollY };
+        scrollTweenRef.current = gsap.to(scrollState, {
+            y: targetY,
+            duration: 0.68,
+            ease: 'power3.inOut',
+            onUpdate: () => {
+                window.scrollTo({ top: scrollState.y, behavior: 'instant' as ScrollBehavior });
+            },
+            onComplete: () => {
+                scrollTweenRef.current = null;
+                ScrollTrigger.refresh();
+            },
+        });
+    };
 
     const handleFilterSelect = (filterId: WorkTypeFilter) => {
-        setHasFiltered(true);
-        setActiveFilter(filterId);
+        if (filterId === activeFilter) return;
+
+        filterTweenRef.current?.kill();
+
+        const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        smoothScrollToWork(prefersReduced);
+
+        const list = stackListRef.current;
+        const cards = list ? Array.from(list.querySelectorAll<HTMLElement>('[data-work-card]')) : [];
+        const unselectedCards = cards.filter((card) => {
+            const projectId = card.dataset.projectId;
+            const entry = publishedProjects.find(({ project }) => project.id === projectId);
+            return entry ? !matchesWorkFilter(entry.project, filterId) : true;
+        });
+
+        if (prefersReduced || unselectedCards.length === 0) {
+            setIsFiltering(false);
+            setHasFiltered(true);
+            setActiveFilter(filterId);
+            return;
+        }
+
+        setIsFiltering(true);
+        filterTweenRef.current = gsap.to(unselectedCards, {
+            opacity: 0,
+            y: -14,
+            scale: 0.985,
+            duration: 0.3,
+            stagger: 0.025,
+            ease: 'power2.out',
+            onComplete: () => {
+                filterTweenRef.current = null;
+                setIsFiltering(false);
+                setHasFiltered(true);
+                setActiveFilter(filterId);
+            },
+        });
     };
 
     const filterCounts = useMemo(
@@ -77,63 +145,72 @@ export function WorkSection({ projects = PORTFOLIO_PROJECTS }: WorkSectionProps)
 
         const mm = gsap.matchMedia();
 
-        mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+        mm.add('(prefers-reduced-motion: no-preference)', () => {
             const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-work-card]'));
-            if (cards.length <= 1) return;
+            if (!cards.length) return;
 
             const ctx = gsap.context(() => {
-                cards.forEach((card, index) => {
-                    const inner = card.firstElementChild as HTMLElement | null;
-                    if (!inner) return;
-                    gsap.set(inner, { opacity: 1 });
-
-                    const nextCard = cards[index + 1];
-                    if (!nextCard) return;
-
-                    // Subtle content dim on the covered card as the next card slides smoothly over it
-                    gsap.to(inner, {
-                        opacity: 0.45,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: nextCard,
-                            start: 'top 78%',
-                            end: () => {
-                                const stickyTop = parseFloat(getComputedStyle(nextCard).top) || 120;
-                                return `top ${Math.round(stickyTop + 16)}px`;
-                            },
-                            scrub: true,
-                            invalidateOnRefresh: true,
+                if (hasFiltered) {
+                    gsap.fromTo(
+                        cards,
+                        { opacity: 0, y: 16, scale: 0.99 },
+                        {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                            duration: 0.45,
+                            stagger: 0.045,
+                            ease: 'power2.out',
+                            clearProps: 'transform,opacity',
+                            onComplete: () => ScrollTrigger.refresh(),
                         },
+                    );
+                }
+
+                if (window.matchMedia('(min-width: 768px)').matches && cards.length > 1) {
+                    cards.forEach((card, index) => {
+                        const inner = card.firstElementChild as HTMLElement | null;
+                        if (!inner) return;
+                        gsap.set(inner, { opacity: 1 });
+
+                        const nextCard = cards[index + 1];
+                        if (!nextCard) return;
+
+                        // Subtle content dim on the covered card as the next card slides smoothly over it
+                        gsap.to(inner, {
+                            opacity: 0.45,
+                            ease: 'none',
+                            scrollTrigger: {
+                                trigger: nextCard,
+                                start: 'top 78%',
+                                end: () => {
+                                    const stickyTop = parseFloat(getComputedStyle(nextCard).top) || 120;
+                                    return `top ${Math.round(stickyTop + 16)}px`;
+                                },
+                                scrub: true,
+                                invalidateOnRefresh: true,
+                            },
+                        });
                     });
-                });
+                }
             }, list);
 
             return () => ctx.revert();
         });
 
-        let timerId: ReturnType<typeof setTimeout> | undefined;
-        if (hasFiltered) {
-            const section = sectionRef.current;
-            if (section) {
-                const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-                timerId = setTimeout(() => {
-                    ScrollTrigger.refresh();
-                    const navHeight =
-                        parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mdl-nav-height')) || 89;
-                    const targetY = Math.max(0, Math.round(window.scrollY + section.getBoundingClientRect().top - navHeight));
-                    window.scrollTo({
-                        top: targetY,
-                        behavior: prefersReduced ? 'auto' : 'smooth',
-                    });
-                }, 60);
-            }
-        }
+        ScrollTrigger.refresh();
 
         return () => {
-            if (timerId !== undefined) clearTimeout(timerId);
             mm.revert();
         };
     }, [visibleProjects.length, activeFilter, hasFiltered]);
+
+    useEffect(() => {
+        return () => {
+            filterTweenRef.current?.kill();
+            scrollTweenRef.current?.kill();
+        };
+    }, []);
 
     const visibleCountLabel = String(visibleProjects.length).padStart(2, '0');
     const totalCountLabel = String(publishedProjects.length).padStart(2, '0');
@@ -224,8 +301,10 @@ export function WorkSection({ projects = PORTFOLIO_PROJECTS }: WorkSectionProps)
 
                             return (
                                 <article
-                                    key={`${activeFilter}-${project.id}`}
+                                    key={project.id}
                                     data-work-card
+                                    data-project-id={project.id}
+                                    aria-busy={isFiltering || undefined}
                                     style={stackStyle}
                                     className="mdl-work-v1-card rounded-xl"
                                 >

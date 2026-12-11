@@ -1,14 +1,14 @@
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { StaggeredMenu } from '@/components/StaggeredMenu';
 import { type HeroNavigationLink, type HeroSettingData } from '@/types';
-import { Briefcase, FlaskConical, Home, Layers, Menu, User, X } from 'lucide-react';
-import { type MouseEvent, useEffect, useState } from 'react';
+import { Briefcase, Home, Layers, Mail, Menu, User, X } from 'lucide-react';
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 function getMobileNavIcon(href: string, label: string) {
     const key = `${href} ${label}`.toLowerCase();
     if (key.includes('work')) return Briefcase;
     if (key.includes('service')) return Layers;
-    if (key.includes('lab')) return FlaskConical;
     if (key.includes('about')) return User;
+    if (key.includes('contact')) return Mail;
     return Home;
 }
 
@@ -19,14 +19,25 @@ interface PortfolioNavbarProps {
 const DEFAULT_FIGMA_LOGO = '/images/hero/mdl-logo.png';
 
 export function PortfolioNavbar({ hero }: PortfolioNavbarProps) {
+    const navLinks = useMemo<HeroNavigationLink[]>(() => {
+        const filtered = hero.navigation_links.filter(
+            (link) => link.href.toLowerCase() !== '#lab' && link.label.trim().toUpperCase() !== 'LAB',
+        );
+        const hasContact = filtered.some(
+            (link) => link.href.toLowerCase() === '#contact' || link.label.trim().toUpperCase() === 'CONTACT',
+        );
+        return hasContact ? filtered : [...filtered, { label: 'CONTACT', href: '#contact' }];
+    }, [hero.navigation_links]);
+
     const [activeHref, setActiveHref] = useState<string>(() => {
         if (typeof window !== 'undefined' && window.location.hash) {
             return window.location.hash;
         }
-        return hero.navigation_links[0]?.href ?? '#home';
+        return navLinks[0]?.href ?? '#home';
     });
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
+    const mobileTriggerRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         const onScroll = () => {
@@ -43,7 +54,7 @@ export function PortfolioNavbar({ hero }: PortfolioNavbarProps) {
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('hashchange', onHashChange);
 
-        const sectionIds = hero.navigation_links
+        const sectionIds = navLinks
             .map((link) => (link.href.startsWith('#') ? link.href.slice(1) : ''))
             .filter(Boolean);
         const sections = sectionIds
@@ -72,7 +83,7 @@ export function PortfolioNavbar({ hero }: PortfolioNavbarProps) {
             window.removeEventListener('hashchange', onHashChange);
             observer?.disconnect();
         };
-    }, [hero.navigation_links]);
+    }, [navLinks]);
 
     const handleNavClick = (event: MouseEvent<HTMLAnchorElement>, href: string, closeSheet = false) => {
         if (closeSheet) {
@@ -91,8 +102,18 @@ export function PortfolioNavbar({ hero }: PortfolioNavbarProps) {
         if (targetEl) {
             event.preventDefault();
             const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            targetEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-            window.history.replaceState(window.history.state, '', href);
+            const performScroll = () => {
+                targetEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+                window.history.replaceState(window.history.state, '', href);
+            };
+
+            if (closeSheet) {
+                document.documentElement.style.overflow = '';
+                document.body.style.overflow = '';
+                requestAnimationFrame(performScroll);
+            } else {
+                performScroll();
+            }
         }
     };
 
@@ -161,7 +182,7 @@ export function PortfolioNavbar({ hero }: PortfolioNavbarProps) {
                 {/* Center: Desktop Primary Navigation */}
                 <nav aria-label="Primary" className="hidden justify-self-center lg:block">
                     <ul className="flex items-center gap-7 xl:gap-9">
-                        {hero.navigation_links.map((link: HeroNavigationLink, index: number) => {
+                        {navLinks.map((link: HeroNavigationLink, index: number) => {
                             const isActive =
                                 activeHref.toLowerCase() === link.href.toLowerCase() ||
                                 (!activeHref && index === 0);
@@ -200,120 +221,109 @@ export function PortfolioNavbar({ hero }: PortfolioNavbarProps) {
                         />
                     </a>
 
-                    <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                        <SheetTrigger asChild>
-                            <button
-                                type="button"
-                                aria-label="Open navigation menu"
-                                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-[#303030] bg-[#191919] text-[#F5F1E8] transition hover:border-[#C6A66B] hover:text-[#DDC28D] focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:outline-hidden lg:hidden"
-                            >
-                                <Menu className="size-5" aria-hidden="true" />
-                            </button>
-                        </SheetTrigger>
-                        <SheetContent
-                            side="right"
-                            className="flex max-h-[100dvh] w-[86vw] max-w-[440px] flex-col justify-between overflow-y-auto border-l border-[#303030] bg-[#0D0D0C] px-6 pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-[#F5F1E8] shadow-2xl sm:max-w-[440px] motion-reduce:animate-none motion-reduce:transition-none [&>button:last-child]:hidden"
-                        >
-                            <div>
-                                {/* Header: MDL | MICHAEL DE LEON Logo + Close Button */}
-                                <SheetHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-7 text-left">
-                                    <SheetTitle className="flex items-center">
-                                        {hero.brand_logo ? (
-                                            <img
-                                                src={hero.brand_logo}
-                                                alt={accessibleBrandLabel}
-                                                className="h-8 w-auto max-w-[12.5rem] object-contain object-left select-none"
-                                            />
-                                        ) : (
-                                            <span className="inline-flex items-center gap-2.5">
-                                                <span className="text-xl font-extrabold tracking-tight text-[#F5F1E8] italic">
-                                                    {hero.brand_name.slice(0, -1)}
-                                                    <span className="text-[#C6A66B]">{hero.brand_name.slice(-1)}</span>
-                                                </span>
-                                                {hero.brand_descriptor ? (
-                                                    <span className="border-l border-[#C6A66B] pl-2.5 text-[10px] leading-tight font-medium tracking-[0.18em] text-[#F5F1E8]/90 uppercase">
-                                                        {hero.brand_descriptor}
-                                                    </span>
-                                                ) : null}
-                                            </span>
-                                        )}
-                                    </SheetTitle>
+                    <button
+                        ref={mobileTriggerRef}
+                        type="button"
+                        aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                        aria-expanded={mobileOpen}
+                        aria-controls="mdl-mobile-staggered-menu"
+                        onClick={() => setMobileOpen((prev) => !prev)}
+                        className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border border-[#303030] bg-[#191919] text-[#F5F1E8] transition hover:border-[#C6A66B] hover:text-[#DDC28D] focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:outline-hidden lg:hidden"
+                    >
+                        <Menu className="size-5" aria-hidden="true" />
+                    </button>
 
-                                    <SheetClose asChild>
-                                        <button
-                                            type="button"
-                                            aria-label="Close navigation menu"
-                                            className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#303030] bg-[#161614] text-[#F5F1E8]/85 transition-colors hover:border-[#C6A66B] hover:text-[#C6A66B] focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:outline-hidden"
-                                        >
-                                            <X className="size-4" aria-hidden="true" />
-                                        </button>
-                                    </SheetClose>
-
-                                    <SheetDescription className="sr-only">
-                                        Portfolio primary navigation links
-                                    </SheetDescription>
-                                </SheetHeader>
-
-                                {/* Navigation Links */}
-                                <nav aria-label="Mobile Primary">
-                                    <ul className="flex flex-col gap-1.5">
-                                        {hero.navigation_links.map((link: HeroNavigationLink, index: number) => {
-                                            const isActive =
-                                                activeHref.toLowerCase() === link.href.toLowerCase() ||
-                                                (!activeHref && index === 0);
-                                            const NavIcon = getMobileNavIcon(link.href, link.label);
-
-                                            return (
-                                                <li key={`mobile-${link.label}-${index}`}>
-                                                    <SheetClose asChild>
-                                                        <a
-                                                            href={link.href}
-                                                            aria-current={isActive ? 'page' : undefined}
-                                                            onClick={(e) => handleNavClick(e, link.href, true)}
-                                                            className={`flex min-h-[3.125rem] items-center gap-3.5 rounded-lg border px-4 py-3 font-[Poppins] text-[15px] font-semibold tracking-[0.1em] uppercase transition-colors ${
-                                                                isActive
-                                                                    ? 'border-[#A98B55]/65 bg-[#C6A66B]/10 text-[#C6A66B]'
-                                                                    : 'border-transparent text-[#F5F1E8] hover:bg-[#191919] hover:text-[#DDC28D]'
-                                                            }`}
-                                                        >
-                                                            <NavIcon
-                                                                className={`size-[18px] shrink-0 stroke-[1.75] ${
-                                                                    isActive ? 'text-[#C6A66B]' : 'text-[#F5F1E8]/80'
-                                                                }`}
-                                                                aria-hidden="true"
-                                                            />
-                                                            <span>{link.label}</span>
-                                                        </a>
-                                                    </SheetClose>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                </nav>
-                            </div>
-
-                            {/* Anchored Bottom CTA with Subtle Divider */}
-                            <div className="mt-8 border-t border-[#303030] pt-5">
-                                <SheetClose asChild>
-                                    <a
-                                        href={hero.cta_destination}
-                                        onClick={(e) => handleNavClick(e, hero.cta_destination, true)}
-                                        className="mdl-cta-button flex min-h-[3rem] w-full items-center justify-center gap-2.5 rounded-md uppercase focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D0D0C] focus-visible:outline-hidden"
-                                    >
-                                        <span>{hero.cta_label}</span>
+                    <StaggeredMenu
+                        open={mobileOpen}
+                        onClose={() => setMobileOpen(false)}
+                        triggerRef={mobileTriggerRef}
+                        colors={['#14120E', '#1F1A12']}
+                        header={
+                            <div className="flex items-center justify-between gap-4 pb-7">
+                                <div className="flex items-center">
+                                    {hero.brand_logo ? (
                                         <img
-                                            src="/images/hero/arrow-up-right.svg"
-                                            alt=""
-                                            aria-hidden="true"
-                                            width={13}
-                                            height={13}
-                                            className="mdl-cta-arrow block shrink-0"
+                                            src={hero.brand_logo}
+                                            alt={accessibleBrandLabel}
+                                            className="h-8 w-auto max-w-[12.5rem] object-contain object-left select-none"
                                         />
-                                    </a>
-                                </SheetClose>
+                                    ) : (
+                                        <span className="inline-flex items-center gap-2.5">
+                                            <span className="text-xl font-extrabold tracking-tight text-[#F5F1E8] italic">
+                                                {hero.brand_name.slice(0, -1)}
+                                                <span className="text-[#C6A66B]">{hero.brand_name.slice(-1)}</span>
+                                            </span>
+                                            {hero.brand_descriptor ? (
+                                                <span className="border-l border-[#C6A66B] pl-2.5 text-[10px] leading-tight font-medium tracking-[0.18em] text-[#F5F1E8]/90 uppercase">
+                                                    {hero.brand_descriptor}
+                                                </span>
+                                            ) : null}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    aria-label="Close navigation menu"
+                                    onClick={() => setMobileOpen(false)}
+                                    className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[#303030] bg-[#161614] text-[#F5F1E8]/85 transition-colors hover:border-[#C6A66B] hover:text-[#C6A66B] focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:outline-hidden"
+                                >
+                                    <X className="size-4" aria-hidden="true" />
+                                </button>
                             </div>
-                        </SheetContent>
-                    </Sheet>
+                        }
+                        footer={
+                            <a
+                                href={hero.cta_destination}
+                                onClick={(e) => handleNavClick(e, hero.cta_destination, true)}
+                                className="mdl-cta-button flex min-h-[3rem] w-full items-center justify-center gap-2.5 rounded-md uppercase focus-visible:ring-2 focus-visible:ring-[#C6A66B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080807] focus-visible:outline-hidden"
+                            >
+                                <span>{hero.cta_label}</span>
+                                <img
+                                    src="/images/hero/arrow-up-right.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    width={13}
+                                    height={13}
+                                    className="mdl-cta-arrow block shrink-0"
+                                />
+                            </a>
+                        }
+                    >
+                        <nav aria-label="Mobile Primary">
+                            <ul className="flex flex-col gap-1.5">
+                                {navLinks.map((link: HeroNavigationLink, index: number) => {
+                                    const isActive =
+                                        activeHref.toLowerCase() === link.href.toLowerCase() ||
+                                        (!activeHref && index === 0);
+                                    const NavIcon = getMobileNavIcon(link.href, link.label);
+
+                                    return (
+                                        <li key={`mobile-${link.label}-${index}`} className="mdl-sm-item-wrap">
+                                            <a
+                                                href={link.href}
+                                                aria-current={isActive ? 'page' : undefined}
+                                                onClick={(e) => handleNavClick(e, link.href, true)}
+                                                className={`mdl-sm-item-label min-h-[3.125rem] rounded-lg border px-4 py-3 font-[Poppins] text-[15px] font-semibold tracking-[0.1em] uppercase transition-colors ${
+                                                    isActive
+                                                        ? 'border-[#D8B56D]/55 bg-[#D8B56D]/10 text-[#D8B56D]'
+                                                        : 'border-transparent text-[#F5F1E8] hover:bg-[#151412] hover:text-[#D8B56D]'
+                                                }`}
+                                            >
+                                                <NavIcon
+                                                    className={`size-[18px] shrink-0 stroke-[1.75] ${
+                                                        isActive ? 'text-[#D8B56D]' : 'text-[#F5F1E8]/80'
+                                                    }`}
+                                                    aria-hidden="true"
+                                                />
+                                                <span>{link.label}</span>
+                                            </a>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </nav>
+                    </StaggeredMenu>
                 </div>
             </div>
         </header>

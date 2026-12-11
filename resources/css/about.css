@@ -1,0 +1,208 @@
+/* MDL Portfolio — Editorial About Section (Black + Warm Gold) */
+
+@layer components {
+    .mdl-about-section {
+        background-color: transparent;
+        color: #f5f1e8;
+    }
+
+    .mdl-about-eyebrow {
+        font-family: var(--font-portfolio);
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        color: #d9b36f;
+        text-transform: uppercase;
+    }
+
+    .mdl-about-heading {
+        font-family: var(--font-display);
+        font-size: clamp(2.5rem, 1.75rem + 2.5vw, 4.1rem);
+        font-weight: 400;
+        line-height: 0.93;
+        letter-spacing: 0.02em;
+        color: #f5f1e8;
+    }
+
+    .mdl-about-subheading {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 1.35rem + 1vw, 2.35rem);
+        font-weight: 400;
+        line-height: 0.96;
+        letter-spacing: 0.025em;
+        color: #f5f1e8;
+    }
+
+    /* Restrained Editorial Education Panel */
+    .mdl-about-edu-panel {
+        border: 1px solid rgba(217, 179, 111, 0.24);
+        border-radius: 0.75rem;
+        background-color: #0d0c0a;
+    }
+
+    .mdl-about-stat-value {
+        font-family: var(--font-display);
+        font-size: clamp(2rem, 1.65rem + 0.8vw, 2.5rem);
+        font-weight: 400;
+        line-height: 0.95;
+        letter-spacing: 0.03em;
+        color: #d9b36f;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Vertical Experience Timeline */
+    .mdl-about-timeline {
+        position: relative;
+        border-left: 1px solid rgba(217, 179, 111, 0.26);
+        padding-left: 1.5rem;
+    }
+
+    .mdl-about-timeline-marker {
+        position: absolute;
+        left: calc(-1.5rem - 0.3125rem);
+        top: 0.35rem;
+        width: 0.5625rem;
+        height: 0.5625rem;
+        border-radius: 9999px;
+        background-color: #d9b36f;
+        box-shadow: 0 0 0 4px #080807;
+    }
+
+    /* Compact Technical Expertise Group */
+    .mdl-about-skill-group {
+        border-top: 1px solid rgba(217, 179, 111, 0.18);
+        padding-top: 1rem;
+    }
+
+    /* Prominent Gold Resume Download Button */
+    .mdl-about-resume-btn {
+        background-color: #d9b36f;
+        color: #080807;
+        border: 1px solid #d9b36f;
+        border-radius: 0.5rem;
+        transition:
+            background-color 180ms ease,
+            border-color 180ms ease,
+            transform 180ms ease;
+    }
+
+    .mdl-about-resume-btn:hover {
+        background-color: #e6c687;
+        border-color: #e6c687;
+        transform: translateY(-1px);
+    }
+
+    /* Final CTA Link */
+    .mdl-about-cta-arrow {
+        transition: transform 180ms ease;
+    }
+
+    .mdl-about-cta:hover .mdl-about-cta-arrow {
+        transform: translate(2px, -2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .mdl-about-resume-btn,
+        .mdl-about-cta-arrow {
+            transition-duration: 0.01ms;
+        }
+
+        .mdl-about-resume-btn:hover,
+        .mdl-about-cta:hover .mdl-about-cta-arrow {
+            transform: none;
+        }
+    }
+}
+
+/* Unlayered overrides so ReflectiveCard vertical glass card styles beat unlayered ReflectiveCard.css */
+.mdl-about-reflective-card.reflective-card {
+    --rc-base: #141311;
+    --rc-rim: rgba(216, 181, 109, 0.24);
+    --rc-rim-highlight: rgba(245, 236, 214, 0.34);
+    --rc-shadow:
+        0 24px 52px -18px rgba(0, 0, 0, 0.85),
+        0 8px 20px -10px rgba(0, 0, 0, 0.65);
+    --rc-pad: 0px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 742 / 1024;
+    max-width: 22rem;
+    margin-inline: auto;
+    perspective: 1000px;
+}
+
+@media (min-width: 768px) {
+    .mdl-about-reflective-card.reflective-card {
+        max-width: none;
+        max-block-size: 35rem;
+    }
+}
+
+.mdl-about-reflective-card .reflective-card__content {
+    padding: 0;
+    justify-content: flex-end;
+    overflow: hidden;
+}
+
+.mdl-about-portrait-img {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+}
+
+.mdl-about-card-top-scrim {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 24%;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        to bottom,
+        rgba(12, 11, 10, 0.76) 0%,
+        rgba(12, 11, 10, 0.32) 52%,
+        transparent 100%
+    );
+}
+
+.mdl-about-card-vignette {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 38%;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+        to top,
+        rgba(12, 11, 10, 0.94) 0%,
+        rgba(12, 11, 10, 0.56) 48%,
+        transparent 100%
+    );
+}
+
+.mdl-about-card-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1rem 1.125rem;
+    pointer-events: none;
+}
+
+@media (min-width: 640px) {
+    .mdl-about-card-overlay {
+        padding: 1.15rem 1.25rem;
+    }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .mdl-about-reflective-card .reflective-card__body {
+        transform: none !important;
+    }
+}

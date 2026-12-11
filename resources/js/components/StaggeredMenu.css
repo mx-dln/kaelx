@@ -1,0 +1,87 @@
+/* React Bits StaggeredMenu — Adapted for MDL Portfolio Mobile Navigation */
+
+.mdl-sm-root {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.mdl-sm-root[data-active='true'] {
+    pointer-events: auto;
+}
+
+.mdl-sm-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.68);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mdl-sm-root[data-open='true'] .mdl-sm-backdrop {
+    pointer-events: auto;
+}
+
+.mdl-sm-prelayers {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 86vw;
+    max-width: 440px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.mdl-sm-prelayer {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+}
+
+.mdl-sm-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 86vw;
+    max-width: 440px;
+    max-height: 100dvh;
+    background-color: #080807;
+    border-left: 1px solid rgba(216, 181, 109, 0.22);
+    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.78);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 10;
+    pointer-events: auto;
+    will-change: transform;
+    padding: 1.25rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.mdl-sm-item-wrap {
+    position: relative;
+    overflow: hidden;
+}
+
+.mdl-sm-item-label {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    will-change: transform, opacity;
+}
+
+.mdl-sm-cta-wrap {
+    will-change: transform, opacity;
+}
+
+@media (min-width: 1024px) {
+    .mdl-sm-root {
+        display: none;
+    }
+}

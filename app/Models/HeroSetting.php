@@ -64,6 +64,7 @@ class HeroSetting extends Model
                 ['label' => 'WORK', 'href' => '#work'],
                 ['label' => 'SERVICES', 'href' => '#services'],
                 ['label' => 'ABOUT', 'href' => '#about'],
+                ['label' => 'CONTACT', 'href' => '#contact'],
             ],
             'cta_label' => "LET'S WORK",
             'cta_destination' => '#contact',
